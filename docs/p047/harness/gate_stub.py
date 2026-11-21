@@ -10,13 +10,16 @@ every request, flags comma separated:
   missfold        every ICU plural left out of the reply (the server then has the source text)
   echo:<s>        a value holding <s> answered with itself
   empty           the reply is `{}` for every request (every value falls back to its source)
+  fail500once     HTTP 500 for the first request of this cell (one blip; the retry answers)
+  fail500burst:<k> HTTP 500 for a language's requests 2..1+k in this cell (a blip after the
+                  first answer; with k below the server's retries, the retry answers)
   fail500after1   HTTP 500 for every request of a language after its first one in this cell
-                  (the gate writes `cell:<n>` into the mode, which resets the count): a retry,
-                  a plural's second try, a repair all fail
-  fail500repeat   HTTP 500 for a request this stub has already answered in this cell (same
-                  language, same keys and texts): a retry of the same request fails, a new request
-                  (a plural's second try with its own keys, the other languages) does not
+                  (the gate writes `cell:<n>` into the mode, which resets the count): every other
+                  batch, its retries and any repair fail
   fail500key:<s>  HTTP 500 for a request holding a key that ends with <s>
+(round 6: `fail500repeat` is gone - it failed only a repeat of an answered request, which the
+gate's MAX_RETRIES=1 never made: the critic counted 0 HTTP 500 in it.) Every 500 is written to
+STUB_LOG as {"fail500": ...}; the gate counts them and is red when a failure mode saw none.
 
 Each server of the gate has its own stub (own counters). STUB_LOG: every cargo, one JSON line.
 """
@@ -30,8 +33,8 @@ NAMES = {"Polish": "pl", "Russian": "ru", "Arabic": "ar", "Japanese": "ja", "Wel
 MODE_FILE = os.environ["MODE_FILE"]
 LOG = os.environ.get("STUB_LOG")
 LOCK = threading.Lock()
-SEEN = {}          # (cell, lang) -> requests so far (fail500after1)
-ASKED = set()      # (cell, lang, request) already answered (fail500repeat)
+SEEN = {}          # (cell, lang) -> requests so far (fail500after1, fail500burst)
+CELLSEEN = {}      # cell -> requests so far (fail500once)
 CATS = {"pl": ["one", "few", "many", "other"], "ru": ["one", "few", "many", "other"],
         "uk": ["one", "few", "many", "other"], "cs": ["one", "few", "many", "other"],
         "ar": ["zero", "one", "two", "few", "many", "other"],
@@ -141,14 +144,17 @@ class H(BaseHTTPRequestHandler):
             with LOCK:
                 seen = SEEN.setdefault((cell, lang), 0)
                 SEEN[(cell, lang)] = seen + 1
-                req = (cell, lang, json.dumps(cargo, sort_keys=True, ensure_ascii=False))
-                repeat = req in ASKED
-                ASKED.add(req)
+                first = CELLSEEN.setdefault(cell, 0) == 0
+                CELLSEEN[cell] += 1
             fail = (any(f.startswith("fail500key:") and any(k.endswith(f[11:]) for k in cargo) for f in md)
                     or ("fail500fold" in md and any(", plural," in str(v) for v in cargo.values()))
                     or ("fail500after1" in md and seen >= 1)
-                    or ("fail500repeat" in md and repeat))
+                    or ("fail500once" in md and first)
+                    or any(f.startswith("fail500burst:") and 1 <= seen < 1 + int(f[13:]) for f in md))
             if fail:
+                if LOG:
+                    with LOCK, open(LOG, "a", encoding="utf-8") as f:
+                        f.write(json.dumps({"fail500": True, "cell": cell, "lang": lang, "mode": md}) + "\n")
                 self.send_response(500); self.send_header("Content-Length", "0"); self.end_headers()
                 return
             for k, v in cargo.items():

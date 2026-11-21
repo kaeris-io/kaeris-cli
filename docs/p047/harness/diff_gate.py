@@ -1,4 +1,4 @@
-"""diff_gate.py: the differential gate of P0.2.47 (round 5). Every cell is run twice and compared:
+"""diff_gate.py: the differential gate of P0.2.47 (rounds 5-6). Every cell is run and compared:
 
   new -> new     this kaeris-cli tree      ->  this i18n_tool branch (plurals=cldr)
   046 -> prod    kaeris-cli d5535f0 (0.2.46) ->  i18n_tool 94114a89 (production)
@@ -14,9 +14,30 @@ and once more by this tree on the target 0.2.46 left (the upgrade), then again.
   new -> new  vs  046 -> prod: a difference is green only when it is one of INTENDED below and
                                passes that entry's guard; every other difference is red.
 
+Round 6 (critic round 5): the servers run with production's MAX_RETRIES=3 and provider breaker
+(3 failures in a row trip it; its cooldown is 2 s instead of 60 so one cell's trip does not reach
+the next, and every run of a failure mode waits it out). `--batch-size` (BATCH_SIZE of the
+servers; 3 by default) makes a language send several requests even on these small files. Failure
+modes where several languages fail at once and only some of their requests would (fail500burst,
+the `+fail500after1` modes) run one language per run: several languages trip the breaker in
+whatever order their requests land, not repeatable. fail500once (one request of the run) and
+fail500after1 alone (every language fails) give the same result in any order and run as the
+model modes do. The gate counts the stub's HTTP 500s: a failure mode in which
+any of the three servers saw none is red. A mode `a+b` is the stub's flags a and b together
+(`missfold+fail500after1`: the model leaves the plurals out and the provider fails after a
+language's first request). Intended differences also pass content guards (see classify).
+
+The modes of round 6, in two invocations (the servers' BATCH_SIZE is fixed per invocation):
+  --batch-size 3:  the 11 model modes, fail500once (every run's first request fails once, the
+                   retry answers), fail500burst:1 (every language's second request fails once),
+                   fail500after1 (every request after a language's first fails: a hard outage)
+  --batch-size 40: normal, echo:file+fail500after1, missfold+fail500after1 - one request per
+                   language, as the critic's s20; a second request exists only where the model
+                   misbehaves, and 0.2.47 must make exactly the requests 0.2.46 makes
+
 usage: python diff_gate.py --prod <i18n_tool at 94114a89> --cli046 <kaeris-cli at d5535f0>
                            [--server <i18n_tool branch>] [--runs <dir>] [--out <report.txt>]
-                           [--modes m1,m2] [--formats f1,f2] [--no-only-new]
+                           [--modes m1,m2] [--formats f1,f2] [--no-only-new] [--port-base N]
 
 Servers and the stub run only while the gate runs (three uvicorns, three stubs, each stopped by
 its own PID at the end). The model is the offline stub (gate_stub.py): $0, no key.
@@ -40,14 +61,23 @@ GATE_CHECK = os.path.join(HERE, "gate_check.py")
 STUB = os.path.join(HERE, "gate_stub.py")
 DEFAULT_SERVER = r"C:\Users\Inzagi\projects\kaeris\i18n_tool\.claude\worktrees\plural-translate-1121"
 VENV_PY = r"C:\Users\Inzagi\projects\kaeris\i18n_tool\.venv\Scripts\python.exe"
-PORTS = {"stub-nn": 18990, "stub-on": 18991, "stub-op": 18992, "nn": 18993, "on": 18994, "op": 18995}
+PORT_NAMES = ("stub-nn", "stub-on", "stub-op", "nn", "on", "op")
+PORTS = {}           # set from --port-base (six ports)
 PAIRS = {"nn": ("new", "nn"), "op": ("046", "op"), "on": ("046", "on")}
 
 LANGS = ["de", "pl", "ru", "ar", "lv", "he", "ja", "zh", "ko"]
 LANG_RUNS = (LANGS[:5], LANGS[5:])
 REFUSED = "cy"          # not one of the server's languages: refused alike, run on its own
 MODES = ["normal", "dropzero", "drop:zero", "drop:one", "drop:two", "drop:few", "drop:many",
-         "hashall", "missfold", "echo:file", "empty", "fail500repeat"]
+         "hashall", "missfold", "echo:file", "empty", "fail500once", "fail500burst:1", "fail500after1"]
+FAIL_MODES = ("fail500",)       # a mode holding this: one language per run, its 500s counted
+BREAKER_COOLDOWN = 2.0          # UPSTREAM_COOLDOWN_SEC of the gate's servers (production: 60)
+RETRY_SLEEPS = 7.0              # the server's retry delays (2 s, 4 s): a tripped run's leftovers
+# The categories of a target .po's msgstr slots, in slot order (the server's _PO_SLOT_CATS)
+PO_SLOTS = {"de": ["one", "other"], "pl": ["one", "few", "many"], "ru": ["one", "few", "many"],
+            "ar": ["zero", "one", "two", "few", "many", "other"], "lv": ["zero", "one", "other"],
+            "he": ["one", "two", "other"], "ja": ["other"], "zh": ["other"], "ko": ["other"]}
+MARK = {"zero": " ze", "two": " tw", "few": " fe", "many": " ma"}   # the stub's word for a form
 
 HEAD = ('msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n'
         '"Plural-Forms: nplurals=2; plural=(n != 1);\\n"\n"Language: en\\n"\n\n')
@@ -140,13 +170,14 @@ INTENDED = {
                   "plural sets differ, no key is lost, check 0.2.46 and 0.2.47 report nothing the "
                   "0.2.46 file did not have",
     "po-slots": "a .po plural entry laid out slot by slot in the target's Plural-Forms order "
-                "(pl msgstr[2] is the many form; ar six own forms; ja/zh/ko one slot = the plural "
-                "form where a lone %d lets check take it). Guard: header and every non-plural "
-                "entry byte-identical, check 0.2.47 reports nothing new, check 0.2.46 nothing new "
-                "but po-single-slot-046",
-    "po-single-slot-046": "Arabic/Hebrew msgstr[1]/[2] (a slot one number picks) without %d: check "
-                          "0.2.46 calls it a lost placeholder, 0.2.47 reads it (release notes, "
-                          "'The reverse is not true')",
+                "(pl msgstr[2] is the many form; ja/zh/ko one slot = the plural form where a lone "
+                "%d lets check take it). Guard: header and every non-plural entry byte-identical, "
+                "check 0.2.47 and check 0.2.46 report nothing new (round 6: no po-single-slot-046 - "
+                "Arabic/Hebrew with a count go as 0.2.46), and the content guard",
+    "content guard (round 6, on cldr-forms and po-slots)": "no plural key or slot that 0.2.46 "
+                "translated is English (equal to a source form) in the new file, and each holds "
+                "its own category's text: a few/many/two/zero form carries the stub's word for it, "
+                "a one/other form carries none (a form standing in for another is caught)",
     "onlynew-complete": "--only-new by this CLI on a target 0.2.46 wrote: a set that lacks a form "
                         "its language needs is sent once, whole, and charged; written with every "
                         "form (cldr-forms guard on the file). The next run must charge nothing",
@@ -198,14 +229,22 @@ class Gate:
         for pair in ("nn", "on", "op"):
             env = dict(os.environ, PYTHONUTF8="1", OPENROUTER_API_KEY="ci-not-a-real-key",
                        OPENROUTER_URL=f"http://127.0.0.1:{PORTS['stub-' + pair]}/api/v1/chat/completions",
-                       AUTO_TERMS="0", MAX_RETRIES="1", PYTHONDONTWRITEBYTECODE="1",
+                       AUTO_TERMS="0", PYTHONDONTWRITEBYTECODE="1",
+                       # production's retries and breaker threshold (round 6); the breaker's
+                       # cooldown short, waited out after every run of a failure mode
+                       MAX_RETRIES="3", UPSTREAM_FAILURES_TO_TRIP="3",
+                       UPSTREAM_COOLDOWN_SEC=str(BREAKER_COOLDOWN),
+                       # several requests per language even on these files: a failure after the
+                       # first request hits 0.2.46 too
+                       BATCH_SIZE=str(self.a.batch_size),
                        # ~1500 keyless runs in one gate: the day's free allowance of one
                        # address would run out halfway (HTTP 429), the same on every server
                        ANON_DAILY_CHAR_CAP="1000000000", ANON_DAILY_CHAR_CAP_PER_IP="1000000000",
-                       # every cell on its own: the provider breaker (3 failures in a row: 503 for
-                       # 60 s, every job of the process) would carry a 500 mode into the next cells
-                       UPSTREAM_FAILURES_TO_TRIP="1000000",
-                       KAERIS_DATA_DIR=os.path.join(self.runs, f"_srvdata-{pair}"))
+                       # each server its own data (two of them share one worktree); production
+                       # 94114a89 has no DAILY_COUNTERS_FILE and keeps its own worktree's file
+                       JOBS_DB=os.path.join(self.runs, f"_jobs-{pair}.db"),
+                       ANALYTICS_DB=os.path.join(self.runs, f"_analytics-{pair}.db"),
+                       DAILY_COUNTERS_FILE=os.path.join(self.runs, f"_daily-{pair}.json"))
             self.procs.append(subprocess.Popen(
                 [VENV_PY, "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", str(PORTS[pair]),
                  "--log-level", "warning"], cwd=os.path.join(self.srv[pair], "backend"), env=env,
@@ -235,7 +274,38 @@ class Gate:
 
     def mode(self, m):
         self.cell_no += 1
-        open(self.mode_file, "w", encoding="utf-8").write(f"{m},cell:{self.cell_no}")
+        open(self.mode_file, "w", encoding="utf-8").write(f"{m.replace('+', ',')},cell:{self.cell_no}")
+
+    @staticmethod
+    def failing(mode):
+        return any(f in mode for f in FAIL_MODES)
+
+    @staticmethod
+    def one_by_one(mode):
+        return "fail500burst" in mode or "+fail500" in mode
+
+    def groups(self, mode):
+        return [[lang] for lang in LANGS] if self.one_by_one(mode) else LANG_RUNS
+
+    def settle(self, mode):
+        """After a run that may have tripped the breaker: wait till it closes (and, where several
+        batches failed at once, till their retries are over)."""
+        if "+fail500after1" in mode:
+            time.sleep(BREAKER_COOLDOWN + 0.5)
+        elif "fail500after1" in mode:
+            time.sleep(BREAKER_COOLDOWN + RETRY_SLEEPS)
+
+    def fail500s(self):
+        """{pair: HTTP 500s its stub has answered so far}."""
+        out = {}
+        for pair in ("nn", "on", "op"):
+            path = os.path.join(self.runs, f"_stub-{pair}.jsonl")
+            n = 0
+            if os.path.isfile(path):
+                with open(path, encoding="utf-8") as f:
+                    n = sum(1 for line in f if line.startswith('{"fail500": true'))
+            out[pair] = n
+        return out
 
     def translate(self, pair, d, args):
         cli, port_key = PAIRS[pair]
@@ -361,15 +431,52 @@ class Gate:
         return out
 
     @staticmethod
-    def single_slot_046(fmt, lang, extra):
-        """po-single-slot-046: check 0.2.46's lost %d on a slot one number picks (ar/he)."""
-        slots = {"ar": r"⟦plural(:2)?⟧", "he": r"⟦plural⟧"}.get(lang, r"$^")   # n == 1 / n == 2 only
+    def po_strs(block):
+        return [m.group(1) for m in re.finditer(r'^msgstr\[\d\] "(.*)"$', block, re.M)]
 
-        def one(f):
-            return re.search(r'"key": "[^"]*' + slots + '"', f) and (
-                re.search(r'"msg": "lost placeholder %\d*\$?l*d"', f) or
-                re.search(r'"added": \[\], .*"missing": \["%\d*\$?l*d"\]', f))
-        return bool(fmt.startswith("po") and lang in ("ar", "he") and extra and all(one(f) for f in extra))
+    @staticmethod
+    def po_ids(block):
+        mid = re.search(r'^msgid "(.*)"$', block, re.M)
+        mpl = re.search(r'^msgid_plural "(.*)"$', block, re.M)
+        return mid.group(1), (mpl.group(1) if mpl else None)
+
+    def content_po(self, lang, ea, eb):
+        """The content guard on a .po's changed plural entries (round 6)."""
+        for m in ea:
+            if ea[m] == eb[m] or not ea[m][0]:
+                continue
+            one, other = self.po_ids(eb[m][1])
+            old_s, new_s = self.po_strs(ea[m][1]), self.po_strs(eb[m][1])
+            cats = PO_SLOTS.get(lang)
+            if not cats or len(new_s) != len(cats):
+                return f"{m!r}: {len(new_s)} slots for {cats}"
+            for i, (c, t) in enumerate(zip(cats, new_s)):
+                was = old_s[i] if i < len(old_s) else None
+                if t in (one, other) and was not in (one, other):
+                    return f"{m!r} msgstr[{i}] ({c}) is the source text {t!r}; 0.2.46: {was!r}"
+                if c in MARK and not t.endswith(MARK[c]):
+                    return f"{m!r} msgstr[{i}] ({c}) does not hold the {c} form: {t!r}"
+                if c not in MARK and t.endswith(tuple(MARK.values())):
+                    return f"{m!r} msgstr[{i}] ({c}) holds another form's text: {t!r}"
+        return ""
+
+    def content_json(self, fmt, a, b):
+        """The content guard on a JSON/YAML file's changed plural keys (round 6)."""
+        src_kind = FORMATS[fmt][1]
+        src = self.flat(src_kind, FORMATS[fmt][2].encode())
+        sources = set(v for v in src.values() if isinstance(v, str))
+        for k in sorted(set(b)):
+            if a.get(k) == b.get(k) or not isinstance(b.get(k), str):
+                continue
+            t, was = b[k], a.get(k)
+            if t in sources and was not in sources:
+                return f"{k}: the source text {t!r}; 0.2.46: {was!r}"
+            cat = re.split(r"[._]", k)[-1]
+            if cat in ("two", "few", "many") and not t.endswith(MARK[cat]):
+                return f"{k}: does not hold the {cat} form: {t!r}"
+            if cat in ("one", "other") and t.endswith(tuple(MARK.values())):
+                return f"{k}: holds another form's text: {t!r}"
+        return ""
 
     def classify(self, fmt, lang, old, new, chk_old, chk_new):
         """('same' | 'intended' | 'RED', tag, detail) for one language's file and checks."""
@@ -399,6 +506,9 @@ class Gate:
             other = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k) and k not in allowed)
             if other:
                 return "RED", "keys", f"not plural keys differ: {other}"
+            bad = self.content_json(fmt, a, b)
+            if bad:
+                return "RED", "content", bad
             tags.append("cldr-forms")
         else:       # po
             ha, ea = self.po_entries(old)
@@ -410,14 +520,15 @@ class Gate:
             bad = sorted(m for m in ea if ea[m] != eb[m] and not ea[m][0])
             if bad:
                 return "RED", "entries", f"non-plural entries differ: {bad}"
+            bad = self.content_po(lang, ea, eb)
+            if bad:
+                return "RED", "content", bad
             tags.append("po-slots")
         if not f_new["new"] <= f_old["new"] or (c_new["new"] or 0) > (c_old["new"] or 0):
             return "RED", "check047", f"new findings: {sorted(f_new['new'] - f_old['new'])}"
         extra046 = f_new["046"] - f_old["046"]
-        if extra046:
-            if not self.single_slot_046(fmt, lang, extra046):
-                return "RED", "check046", f"new findings: {sorted(extra046)}"
-            tags.append("po-single-slot-046")
+        if extra046 or (c_new["046"] or 0) > (c_old["046"] or 0):
+            return "RED", "check046", f"new findings: {sorted(extra046)}"
         return "intended", "+".join(tags), ""
 
     def row(self, log, kind, where, verdict, tag="", detail=""):
@@ -431,19 +542,21 @@ class Gate:
         src, kind, body = FORMATS[fmt]
         got = {}
         for pair in ("nn", "op", "on"):
-            d = os.path.join(self.runs, mode.replace(":", "_"), fmt, pair)
+            d = os.path.join(self.runs, mode.replace(":", "_").replace("+", "_"), fmt, pair)
             shutil.rmtree(d, ignore_errors=True)
             os.makedirs(os.path.dirname(os.path.join(d, src)), exist_ok=True)
             with open(os.path.join(d, src), "w", encoding="utf-8", newline="\n") as f:
                 f.write(body)
-            # without a key a run takes 8 languages: two runs, as a user without a key makes them
+            # without a key a run takes 8 languages: two runs, as a user without a key makes them;
+            # a failure mode one language per run (see the docstring)
             rc, out, money = 0, "", 0
-            for group in LANG_RUNS:
+            for group in self.groups(mode):
                 args = ["translate", src, "--langs", ",".join(group), "--no-tm"]
                 if kind == "json":
                     args.append("--no-only-new")
                 self.mode(mode)
                 rc1, out1, money1 = self.translate(pair, d, args)
+                self.settle(mode)
                 rc, out = max(rc, rc1), out + out1
                 money = money + money1 if isinstance(money, int) and isinstance(money1, int)                     else f"{money}+{money1}"
             chk = {"046": self.check("046", d, src), "new": self.check("new", d, src)}
@@ -515,8 +628,20 @@ class Gate:
 
     def only_new(self, log, mode, fmt):
         src, kind, body = FORMATS[fmt]
-        args = ["translate", src, "--langs", ",".join(LANGS), "--only-new", "--no-tm"]
-        root = os.path.join(self.runs, mode.replace(":", "_"), fmt + "-onlynew")
+        groups = self.groups(mode) if self.one_by_one(mode) else [LANGS]
+
+        def run(pair, d):
+            rc, out, money = 0, "", 0
+            for group in groups:
+                self.mode(mode)
+                rc1, out1, money1 = self.translate(
+                    pair, d, ["translate", src, "--langs", ",".join(group), "--only-new", "--no-tm"])
+                self.settle(mode)
+                rc, out = max(rc, rc1), out + out1
+                money = money + money1 if isinstance(money, int) and isinstance(money1, int) \
+                    else f"{money}+{money1}"
+            return rc, out, money
+        root = os.path.join(self.runs, mode.replace(":", "_").replace("+", "_"), fmt + "-onlynew")
         shutil.rmtree(root, ignore_errors=True)
         first, second = {}, {}
         for pair in ("nn", "op", "on"):
@@ -524,14 +649,12 @@ class Gate:
             os.makedirs(d)
             with open(os.path.join(d, src), "w", encoding="utf-8", newline="\n") as f:
                 f.write(body)
-            self.mode(mode)
-            rc, out, money = self.translate(pair, d, args)
+            rc, out, money = run(pair, d)
             chk = {"046": self.check("046", d, src), "new": self.check("new", d, src)}
             first[pair] = (rc, money, self.files(d, src), chk, out)
             if pair == "op":            # the upgrade: this CLI on what 0.2.46 left
                 shutil.copytree(d, os.path.join(root, "up"))
-            self.mode(mode)
-            rc2, out2, money2 = self.translate(pair, d, args)
+            rc2, out2, money2 = run(pair, d)
             second[pair] = (rc2, money2, self.files(d, src), chk, out2)
         where = f"{mode:13} {fmt + '/on1':13}"
         self.compare_runs(log, where, fmt, first)
@@ -546,14 +669,12 @@ class Gate:
         # the upgrade: run this CLI twice on the target and lock 0.2.46 wrote
         d = os.path.join(root, "up")
         base = {"op": second["op"]}
-        self.mode(mode)
-        rc, out, money = self.translate("nn", d, args)
+        rc, out, money = run("nn", d)
         chk = {"046": self.check("046", d, src), "new": self.check("new", d, src)}
         base["nn"] = (rc, money, self.files(d, src), chk, out)
         self.compare_runs(log, f"{mode:13} {fmt + '/up1':13}", fmt, base, pairs=("nn",),
                           tag_money=lambda rc, m, brc, bm: rc == brc and (m or 0) > 0)
-        self.mode(mode)
-        rc2, out2, money2 = self.translate("nn", d, args)
+        rc2, out2, money2 = run("nn", d)
         ok = money2 == 0 and self.files(d, src) == base["nn"][2] and rc2 == rc
         self.row(log, "run", f"{mode:13} {fmt + '/up2':13} nn up to date", "same" if ok else "RED",
                  "" if ok else "money", "" if ok else f"exit {rc2}, charged {money2}; "
@@ -581,26 +702,41 @@ def main():
     ap.add_argument("--formats", default=",".join(FORMATS))
     ap.add_argument("--no-only-new", action="store_true")
     ap.add_argument("--verbose", action="store_true")
+    ap.add_argument("--port-base", type=int, default=19480)
+    ap.add_argument("--batch-size", type=int, default=3)
+    ap.add_argument("--skip-full", action="store_true", help="only the --only-new cells")
+    ap.add_argument("--skip-refused", action="store_true")
     a = ap.parse_args()
+    PORTS.update((name, a.port_base + i) for i, name in enumerate(PORT_NAMES))
     g = Gate(a)
     log = open(a.out, "w", encoding="utf-8")
     t0 = time.time()
     say(log, f"# diff_gate {time.strftime('%Y-%m-%d %H:%M')}; langs {LANGS} (+{REFUSED} refused); "
-             f"modes {a.modes}; formats {a.formats}")
+             f"modes {a.modes}; formats {a.formats}; servers BATCH_SIZE={a.batch_size}, MAX_RETRIES=3, "
+             f"breaker 3 failures / {BREAKER_COOLDOWN:.0f} s")
     say(log, "# intended differences (anything else is red):")
     for k, v in INTENDED.items():
         say(log, f"#   {k}: {v}")
     g.start(log)
     try:
         fmts = a.formats.split(",")
-        for fmt in fmts:
+        for fmt in fmts if not (a.skip_refused or a.skip_full) else ():
             g.refused(log, fmt)
         for mode in a.modes.split(","):
             say(log, f"## mode {mode}")
+            before = g.fail500s()
             for fmt in fmts:
-                g.full(log, mode, fmt)
+                if not a.skip_full:
+                    g.full(log, mode, fmt)
                 if not a.no_only_new and fmt in ONLY_NEW_FORMATS:
                     g.only_new(log, mode, fmt)
+            if g.failing(mode):
+                after = g.fail500s()
+                seen = {pair: after[pair] - before[pair] for pair in after}
+                ok = all(n > 0 for n in seen.values())
+                g.row(log, "proof", f"{mode:13} HTTP 500 answered by the stub", "same" if ok else "RED",
+                      "" if ok else "no-500", json.dumps(seen, sort_keys=True))
+                say(log, f"# {mode}: HTTP 500 answered: {json.dumps(seen, sort_keys=True)}")
     finally:
         g.stop(log)
     cells = [r for r in g.rows if r[0] == "cell"]
@@ -615,8 +751,9 @@ def main():
     say(log, f"# intended by tag: {json.dumps(by_tag, sort_keys=True)}")
     say(log, f"# old client -> new server: {len(old)} comparisons, "
              f"{sum(1 for r in old if r[2] == 'RED')} differences")
-    say(log, f"TOTAL {len(cells)} cells + {len(runs)} runs, {len(intended)} intended, "
-             f"{len(red)} unintended ({time.time() - t0:.0f}s)")
+    proofs = [r for r in g.rows if r[0] == "proof"]
+    say(log, f"TOTAL {len(cells)} cells + {len(runs)} runs + {len(proofs)} failure proofs, "
+             f"{len(intended)} intended, {len(red)} unintended ({time.time() - t0:.0f}s)")
     return 1 if red else 0
 
 

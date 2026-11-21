@@ -1,0 +1,28 @@
+# diff_gate 2026-11-21 22:26; langs ['de', 'pl', 'ru', 'ar', 'lv', 'he', 'ja', 'zh', 'ko'] (+cy refused); modes fail500after1; formats po-python; servers BATCH_SIZE=40, MAX_RETRIES=3, breaker 3 failures / 2 s
+# intended differences (anything else is red):
+#   cldr-forms: a JSON/YAML plural set gets the forms its target language needs that the source lacks (pl/ru few+many, ar zero..many, lv zero, he two): new keys beside the set, the set's own forms written from the one folded answer. Guard: only keys of plural sets differ, no key is lost, check 0.2.46 and 0.2.47 report nothing the 0.2.46 file did not have
+#   po-slots: a .po plural entry laid out slot by slot in the target's Plural-Forms order (pl msgstr[2] is the many form; ja/zh/ko one slot = the plural form where a lone %d lets check take it). Guard: header and every non-plural entry byte-identical, check 0.2.47 and check 0.2.46 report nothing new (round 6: no po-single-slot-046 - Arabic/Hebrew with a count go as 0.2.46), and the content guard
+#   content guard (round 6, on cldr-forms and po-slots): no plural key or slot that 0.2.46 translated is English (equal to a source form) in the new file, and each holds its own category's text: a few/many/two/zero form carries the stub's word for it, a one/other form carries none (a form standing in for another is caught)
+#   onlynew-complete: --only-new by this CLI on a target 0.2.46 wrote: a set that lacks a form its language needs is sent once, whole, and charged; written with every form (cldr-forms guard on the file). The next run must charge nothing
+# pids 21816 21980 13828 24596 19496 9520
+# server nn (3facd368) up, plural_forms='cldr'
+# server on (3facd368) up, plural_forms='cldr'
+# server op (94114a89) up, plural_forms=None
+# cli new = C:\Users\Inzagi\projects\kaeris\cli\.claude\worktrees\plural-translate-1121 (01d0b71)
+# cli 046 = C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\cli046 (d5535f0)
+## mode fail500after1
+  [intended] cell fail500after1 po-python nn~op pl <po-slots>
+  [intended] cell fail500after1 po-python nn~op ru <po-slots>
+  [RED] cell fail500after1 po-python nn~op ar <content>: 'One file' msgstr[0] (zero) is the source text 'One file'; 0.2.46: 'ضصج حذسج' | -msgstr[0] "%(count)d حذسج" -msgstr[1] "%(count)d حذسجغ" -msgstr[2] "%(count)d حذسجغ" -msgstr[3] "%(count)d حذسجغ" -msgstr[4] "%(count)d حذسجغ" -msgstr[0] "ضصج حذسج" +msgstr[0] "%(count)d حذسجغ ze" +msgstr[1] "%(count)d حذسج" +msgstr[2] "%(count)d حذسجغ tw" +msgstr[3] "%(count)d حذسجغ fe" +msgstr[4] "%(count)d حذسجغ ma" +msgstr[0] "One file"
+  [RED] cell fail500after1 po-python nn~op lv <content>: 'One file' msgstr[0] (zero) is the source text 'One file'; 0.2.46: 'enoy elify' | -msgstr[0] "%(count)d elify" -msgstr[1] "%(count)d selify" -msgstr[0] "enoy elify" -msgstr[1] "%(count)s selify" -msgstr[2] "%(count)s selify" -msgstr[0] "enoy egassemy morfy %(name)s" +msgstr[0] "%(count)d selify ze" +msgstr[1] "%(count)d elify" +msgstr[0] "One file" +msgstr[1] "%(count)s files" +msgstr[2] "%(count)s files" +msgstr[0] "One message from %(name)s"
+  [intended] cell fail500after1 po-python nn~op he <po-slots>
+  [RED] cell fail500after1 po-python nn~op ja <content>: 'One file' msgstr[0] (other) is the source text 'One file'; 0.2.46: 'ソセオ カケシオ' | -msgstr[0] "%(count)d カケシオ" -msgstr[0] "ソセオ カケシオ" -msgstr[0] "ソセオ スオテテアキオ カツソス %(name)s" -msgstr[0] "%(num)d タアキオ" +msgstr[0] "%(count)d カケシオテ" +msgstr[0] "One file" +msgstr[0] "One message from %(name)s" +msgstr[0] "%(num)d タアキオテ"
+  [RED] cell fail500after1 po-python nn~op zh <content>: 'One file' msgstr[0] (other) is the source text 'One file'; 0.2.46: '上来了 人有中了' | -msgstr[0] "%(count)d 人有中了" -msgstr[0] "上来了 人有中了" -msgstr[0] "上来了 大了说说的我了 人到上大 %(name)s" -msgstr[0] "%(num)d 国的我了" +msgstr[0] "%(count)d 人有中了说" +msgstr[0] "One file" +msgstr[0] "One message from %(name)s" +msgstr[0] "%(num)d 国的我了说"
+  [RED] cell fail500after1 po-python nn~op ko <content>: 'One file' msgstr[0] (other) is the source text 'One file'; 0.2.46: '거하마 바자타마' | -msgstr[0] "%(count)d 바자타마" -msgstr[0] "거하마 바자타마" -msgstr[0] "거하마 파마머머가사마 바러거파 %(name)s" -msgstr[0] "%(num)d 너가사마" +msgstr[0] "%(count)d 바자타마머" +msgstr[0] "One file" +msgstr[0] "One message from %(name)s" +msgstr[0] "%(num)d 너가사마머"
+  [RED] proof fail500after1 HTTP 500 answered by the stub <no-500>: {"nn": 15, "on": 0, "op": 0}
+# fail500after1: HTTP 500 answered: {"nn": 15, "on": 0, "op": 0}
+# stopped pids 21816 21980 13828 24596 19496 9520: rc [1, 1, 1, 1, 1, 1]
+
+# intended by tag: {"po-slots": 3}
+# old client -> new server: 11 comparisons, 0 differences
+TOTAL 18 cells + 4 runs + 1 failure proofs, 3 intended, 6 unintended (307s)
