@@ -11,34 +11,42 @@ printed a warning. Now:
   the forms `kaeris check` asks for: Polish, Russian and Ukrainian `few` and `many`, Arabic all
   six, Czech and Slovak `few`. A form check does not ask for (French `many`) is not written.
 - `.po`: each `msgstr[i]` gets its own form, in the order the target's `Plural-Forms` numbers
-  them. Polish `msgstr[2]` is the `many` form, not a copy of `msgstr[1]`; Arabic gets six.
-  When the model's answer cannot fill every slot with its own form, that entry is written as
-  0.2.46 wrote it (`msgstr[2]` repeats `msgstr[1]`), and translate says so (below). This happens
-  when the answer misses a form, and in Latvian when the source singular has no number ("One
-  message"): Latvian `msgstr[1]` also stands for 21, 31… and needs the number.
-- Japanese, Chinese, Korean, Vietnamese, Thai, Indonesian and Malay `.po`: `msgstr[0]`, the only
-  slot, now holds the plural form ("%d files"). 0.2.46 put the singular there ("One file"),
-  which these languages then showed for every number. This is a fix. It is made only where
-  `kaeris check` (0.2.46 and 0.2.47) accepts it: the number is a lone `%d`. For a Django or
-  python-brace entry ("One file" / "%(count)s files", "{count} files") the slot keeps the
-  singular, as 0.2.46 wrote it, and translate says so: `check` compares `msgstr[0]` with the
-  msgid and would call `%(count)s` there invented.
-- Every `.po` slot is written from the model's answer only when it passes the placeholder
-  comparison `kaeris check` makes for that slot. Otherwise the entry is written as 0.2.46
-  wrote it, and translate says which slot and why.
+  them (Polish, Russian or Latvian `%d` entries, for example). Polish
+  `msgstr[2]` is the `many` form, not a copy of `msgstr[1]`. This is done only for an entry
+  where every form the model can give passes the placeholder comparison of `kaeris check`
+  0.2.46 and 0.2.47 for its slot.
+- Where the source and the language already show that this cannot hold, the entry is
+  translated exactly as 0.2.46 translated it, in the same request, and translate says nothing
+  about it:
+  - Arabic and Hebrew entries with a number (`%d`, `%(count)s`, `{count}`): their slots for one
+    number may leave the number out, and `kaeris check` 0.2.46 calls that a lost placeholder;
+  - Russian and Ukrainian Django entries (`%(count)s`): `msgstr[0]` also stands for 21, 31… and
+    would need `%(count)s`, which `check` compares with a msgid that has none;
+  - Latvian, when the singular has no number ("One message"): `msgstr[1]` also stands for 21,
+    31… and needs the number;
+  - Japanese, Chinese, Korean, Vietnamese, Thai, Indonesian and Malay, when the singular lacks
+    the plural's number: Django `%(count)s`, brace `{count}`, or two conversions ("One message
+    from %s" / "%d messages from %s"). The one slot keeps the singular, as 0.2.46 wrote it.
+- Japanese, Chinese, Korean, Vietnamese, Thai, Indonesian and Malay `.po` with a lone `%d`:
+  `msgstr[0]`, the only slot, now holds the plural form ("%d files"). 0.2.46 put the singular
+  there ("One file"), which these languages then showed for every number. This is a fix.
+- When the model's answer cannot fill every slot of an entry with its own form, that entry
+  gets the translations of its msgid and msgid_plural from the same request, as 0.2.46 wrote
+  it (`msgstr[2]` repeats `msgstr[1]`), and translate says so (below). No second request is
+  made for it.
 - JSON and YAML in Japanese, Chinese, Korean, Vietnamese, Thai, Indonesian and Malay: nothing is
   added, and each key is translated on its own, as in 0.2.46.
 - i18next `_zero` and Rails `zero` mean "the count is 0" in every language, so they are
   translated as that, as in 0.2.46. "Your cart is empty" stays "Your cart is empty".
-- A form is never filled with the text of another form without a word. If the model's answer
-  misses a form, or is not a usable plural at all, that plural is translated form by form, as in
-  0.2.46. If a form is still missing after that (JSON: `kaeris check` fails on it too), or a
-  `.po` slot repeats `msgstr[1]`, translate names it. If a form sent on its own comes back
-  untranslated again, it keeps the source text, as in 0.2.46: translate names it, and the file
-  is still written.
+- A form is never filled with the text of another form without a word. The plural's own keys
+  go to the model in the same request as the plural, in the batches 0.2.46 makes. If the
+  model's answer misses a form, or is not a usable plural at all, those keys' translations are
+  written, as in 0.2.46: no second request, the same money, the same exit code. A form the
+  language needs that the source lacks is then missing (JSON: `kaeris check` names it, as with
+  0.2.46), or a `.po` slot repeats `msgstr[1]`: translate names that plural.
 - When the model writes the number as `#`, translate puts the plural's own count placeholder
   there: `{{count}}`, `%{count}`, `{count}`, `%d`. When it cannot tell which placeholder is the
-  number, that plural is translated form by form, as in 0.2.46.
+  number, the plural's own keys' translations are written, as in 0.2.46.
 - A plural whose source text holds a `#` of its own ("{{count}} posts in #general") is
   translated key by key, as in 0.2.46, and gets no new forms: a `#` in the answer could not be
   told from the number.
@@ -73,10 +81,9 @@ does not add them translates the file as it did for 0.2.46.
   or Japanese the edited key goes alone, as in 0.2.46.
 - A full run (`--no-only-new`) pays for those sets every time. The project memory holds the
   source's forms, so a Polish set is never complete from memory.
-- When a plural has to be translated form by form and that second try fails (the model or the
-  provider), the language is still delivered and charged if the rest of it is translated;
-  those forms keep the source text and translate names them. If the language as a whole reads
-  as untranslated, it is not delivered and not charged, as in 0.2.46.
+- A full run makes the requests 0.2.46 makes and is charged the same: the plurals ride in the
+  requests of their own keys. When the provider fails (HTTP 500, retries, a provider outage),
+  the files, the exit code and the charge are those of 0.2.46 in the same failure.
 - The GitHub Action installs `kaeris>=0.2.12`, so it picks up 0.2.47 on its next run with no
   change on your side. Its first run in these languages will cost more than usual.
 
@@ -114,11 +121,15 @@ Otherwise the 0.2.46 reading applies.
 
 Nothing that passed 0.2.46 fails 0.2.47.
 
-The reverse is not true. If translate 0.2.47 writes an Arabic or Hebrew `.po` with a `%d`
-count and your CI still runs `kaeris check` 0.2.46, that check fails on `msgstr[1]` (Hebrew
-`msgstr[1]`, Arabic `msgstr[1]`/`msgstr[2]`) without `%d`. Update the check too. This is the
-only file of 0.2.47 that check 0.2.46 rejects: a Django (`%(count)s`) or brace (`{count}`)
-entry is written so that both versions pass it.
+Translate 0.2.47 writes no `.po` that an older check rejects where 0.2.46's file passed: it
+writes Arabic and Hebrew entries with a number as 0.2.46 did (see above), so a CI that still
+runs `kaeris check` 0.2.46 stays green.
+
+If you pin kaeris in a pre-commit hook, as the recipe on kaeris.dev does (`kaeris==0.2.35`), keep
+the pin at the version you translate with, or newer. Check 0.2.35 reads a Japanese, Chinese or
+Korean `.po` plural, which has one slot, as a missing key, in files of 0.2.46 and 0.2.47 alike.
+It also does not read i18next or nested plural sets, so it misses a Polish set that lacks
+`few`/`many`.
 
 `msgfmt -c` is looser: it lets a slot go without the number when the formula picks it for
 fewer than five values of n in 0..1000 (Czech and Slovak `few`, Irish `msgstr[2]` and
@@ -136,3 +147,57 @@ forms too.
 it so that `kaeris_status` does not call a Polish `items_few` an extra key, and
 `kaeris_list_missing_keys` lists the forms a file lacks (`plural_faults`). Its next release
 requires `kaeris>=0.2.47`.
+
+---
+
+## For the release team (not for publication): what round 6 narrowed
+
+Critic round 5 (`ops-logs/critic-p047-1121/round5/VERDICT.md`) did not accept the round-5
+candidate (B8, B9). Round 6 (server 511cb64b, details in `docs/P047-PLURAL-TRANSLATE.md`,
+"Round 6") made 0.2.47 narrower. The notes above describe the narrowed package.
+
+Still new in 0.2.47:
+- JSON/YAML plural sets (i18next, nested JSON, Rails YAML) get the forms the target language
+  needs (gate tag `cldr-forms`: pl ru ar lv he);
+- `.po` slot by slot where every possible answer passes check 0.2.46 and 0.2.47 (gate tag
+  `po-slots`: pl ru lv, and ja zh ko with a lone `%d`);
+- `--only-new` completes such a set once (`onlynew-complete`), `plural_incomplete` in the lock;
+- check reads Arabic/Hebrew one-number `.po` slots without the number as passing.
+
+Back to 0.2.46 (same request, same file, nothing printed):
+- `.po` entries whose outcome is known from source and language: Arabic/Hebrew with a number
+  (B9: check 0.2.46 called their one-number slots a lost placeholder), Russian/Ukrainian
+  Django, Latvian singular without the number, ja/zh/ko/vi/th/id/ms Django/brace/two
+  conversions (B8: the fold was a request thrown away, and the second request that followed
+  left English in the file when the provider failed);
+- the second, form-by-form request is gone for every format: a fold rides in the request of
+  its own keys, batched as 0.2.46 batches them, and an answer that cannot be laid out falls
+  back to those keys' translations (B8). Requests, money and exit code equal 0.2.46's in
+  every provider failure the gate makes.
+
+How it was checked, and what the server changed besides:
+- the gate now fails requests for real: HTTP 500 modes `fail500once`, `fail500burst:1`,
+  `fail500after1` (also with `missfold`) under production's MAX_RETRIES=3 and provider breaker
+  threshold 3, and a failure mode in which some server saw no HTTP 500 is red
+  (`docs/p047/r6/diff-gate-summary.txt`);
+- `DAILY_COUNTERS_FILE` (server env, unset in production = the same file as before) moves the
+  keyless daily counter out of the worktree, so test servers do not share one allowance;
+- production writes a JSON/YAML file's keys in the order its batches come back when a
+  language has more than one batch (`docs/p047/r6/prod-json-order-nondeterministic-batch3.txt`:
+  0.2.46 -> 94114a89 twice on the same input, other key order). Not from 0.2.47; the gate
+  counts such pairs apart as "order";
+- the pre-commit recipe on the site pins check 0.2.35, which already fails on 0.2.46's own
+  ja/zh/ko `.po`. Draft of the change (not applied): i18n_tool
+  `docs/p047/PRECOMMIT-RECIPE-DRAFT.md`; measurements: i18n_tool
+  `docs/p047/r6/check035-046-047-on-fresh-files.txt` (no fresh 0.2.47 file worse than
+  0.2.46's for check 0.2.35, 0.2.46 or 0.2.47).
+
+Open before release: the server's full pytest (i18n_tool
+`docs/p047/r6/full-pytest-compare-94114a89-vs-branch.txt`) has one new failure that is not the
+environment:
+- the quarantine guard `test_every_multi_key_channel_asks_the_helper[translate_file]` reads the
+  code and wants `_model_batches` called by name;
+- round 6 counts the calls through `_lang_batches`, which calls it on every path;
+- the probe in that file finds 0 calls that mix a quarantined key with a clean one.
+
+A one-line change to the guard or to the count is needed.

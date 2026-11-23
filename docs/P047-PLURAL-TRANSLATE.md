@@ -822,6 +822,126 @@ Not verified: a real model (how often it writes `#`, keeps `=0`, drops a form) â
 probe; the refund path end to end; MCP with the real SDK; the server CI (off for billing); npm
 `--only-new` (not in the npm package).
 
+## Round 6: critic round 5 (NOT ACCEPTED, B8 + B9) and what changed
+
+Verdict: `ops-logs/critic-p047-1121/round5/VERDICT.md`. B6 and B7 closed; the old client on the
+new server matched production byte for byte. Two blockers remained, and the round-5 gate's 500
+mode had failed no request at all. Same rule as round 5: where in doubt, do what 0.2.46 +
+production does. Round 6 uses it to narrow the package (release notes, "For the release team").
+The CLI code is unchanged since round 5 (01d0b71); every fix is in the server (i18n_tool
+511cb64b).
+
+Red first:
+- Server `backend/tests/test_plurals_critic_round6.py` on the round-5 server 3facd368: 48 failed / 89 passed (i18n_tool `docs/p047/r6/server-r6-test-red-3facd368.txt`; with the final tests `server-r6-test-red-3facd368-final-tests.txt`).
+- Gate on 3facd368 red (`r6/gate-red-3facd368-*.txt`):
+  - b3 normal `.po`: ar check 0.2.46 red (B9);
+  - b40 fail500after1 po-python: ar/lv/ja/zh/ko English (B8);
+  - b40 missfold+fail500after1 po-printf: no language delivered, exit 3 vs 0.
+
+### B8: a `.po` entry whose outcome was known still made a second request
+
+Was: the server folded every `.po` entry. Some entries could only end up as they were before 0.2.47: ja/zh/ko Django/brace, lv singular without the number, ar with a number in zero. For those it asked again, form by form. When that second request failed:
+- the source English stayed in the file: exit 0, full charge, check green;
+- the extra failures tripped the shared provider breaker (HTTP 503 for the next customer).
+
+Now (`translator._po_fold_for`, `_fold_kept`, `_lang_batches`):
+- An entry is folded for a language only when every answer a faithful model can give lays out and passes check 0.2.46 and 0.2.47 slot by slot.
+  - Otherwise its msgid and msgid_plural go in the main pass exactly as 0.2.46 sends them: no fold, no message.
+  - The "otherwise" cases: ja/zh/ko/vi/th/id/ms Django, brace or two conversions; Latvian singular without the number; Russian/Ukrainian Django; Arabic/Hebrew with a number.
+- A kept fold rides with its own keys in the batch of its first key; the source keys are batched exactly as 0.2.46 batches them.
+- An answer that cannot be laid out falls back to those keys' translations from the same call.
+- `_forms_one_by_one` is gone: no second request in any format. Folds never reach a repair, and a batch of folds alone never fails the language.
+- Critic `s20` rerun (`r6/critic5/after-s20.txt`; before: `before-s20-3facd368.txt`):
+  - cases A-E: exit and charge equal to 0.2.46;
+  - before: B and C exit 3; D and E HTTP 503; the next job after A HTTP 503;
+  - now the next job after A exits 0.
+
+### B9: an Arabic c-format `.po` failed check 0.2.46
+
+`_po_slot_check_fault` now reads slots past msgstr[0] as check 0.2.46 does, so:
+- Arabic/Hebrew entries with a number are not folded (see B8) and are written as 0.2.46 wrote them;
+- the `po-single-slot-046` tag is gone from the gate.
+
+Critic `s12` rerun (`r6/critic5/after-s12.txt`):
+- check 0.2.46 = 0 in every language (before: ar 1);
+- no "not written in every form" lines for Django entries (before: one per entry and language, the critic's "noise" item 3).
+
+### Before release: items 1-4 of the verdict
+
+1. Real failures in the gate.
+   - `fail500repeat` (it never failed a request) is gone. New modes:
+     - `fail500once`: every run's first request fails once, and the retry answers;
+     - `fail500burst:1`: every language's second request fails once;
+     - `fail500after1`: every request after a language's first fails;
+     - `missfold+fail500after1`.
+   - Servers run with production's MAX_RETRIES=3 and breaker threshold 3 (cooldown 2 s, waited out after each run).
+   - The stub logs every HTTP 500 it answers; a failure mode in which some server answered none is red.
+   - `--batch-size 3` gives a language several requests on these small files; at 40 it gets one request.
+2. Content guards on `cldr-forms` and `po-slots`: no plural key or slot that 0.2.46 translated is English in the new file, and each holds its own category's text.
+3. Django noise: gone with B8/B9 (s12 above).
+4. missfold + failure on a plurals-only `.po` (`s20-C`): exit 0, "Wrote 3", 108 = 108 charged, as 0.2.46.
+
+### Small things
+
+- `DAILY_COUNTERS_FILE` (server env): side-by-side test servers no longer share one keyless daily allowance (verdict, harness note). Unset in production, it means the same `backend/daily_counters.json` as before.
+- Production's own JSON/YAML key order is not deterministic when a language has more than one batch: keys are written in the order the batches come back.
+  - Evidence: `r6/prod-json-order-nondeterministic-batch3.txt`, 0.2.46 -> 94114a89 twice on the same i18next file. de/pl/ru/he/ja/zh/ko had the same keys and values in another order.
+  - The gate counts such a pair as "same, order" on its own line.
+- check 0.2.35 (the version the site's pre-commit recipe pins):
+  - On the files the round-6 gate wrote (normal mode, 6 formats x 9 languages), no fresh 0.2.47 file is worse than 0.2.46's for check 0.2.35, 0.2.46 or 0.2.47.
+  - check 0.2.35 already fails on 0.2.46's own ja/zh/ko `.po` (i18n_tool `docs/p047/r6/check035-046-047-on-fresh-files.txt`).
+  - Draft of the recipe change, not applied: i18n_tool `docs/p047/PRECOMMIT-RECIPE-DRAFT.md`.
+- `echo:file+fail500after1` is dropped from the gate: 0 HTTP 500 on any server in all three chunks. 0.2.46, and now 0.2.47, make no second request there (`r6/gate-dropped-modes/`).
+
+### The gate in round 6
+
+`r6/diff-gate-summary.txt` (`harness/gate_sum.py` over the 36 chunk reports in `r6/gate/`; pairs nn = 0.2.47 -> branch
+server, on = 0.2.46 -> branch server, op = 0.2.46 -> production 94114a89; the "order-only" column
+is left out here):
+
+```
+fail500after1            chunks  8  cells  243  runs  60  intended   0  unintended  0  HTTP 500 nn/on/op 112/134/130 proven
+fail500burst:1           chunks  6  cells  243  runs  46  intended  56  unintended  0  HTTP 500 nn/on/op 118/108/108 proven
+fail500once              chunks  1  cells  243  runs  39  intended  55  unintended  0  HTTP 500 nn/on/op 23/21/21 proven
+missfold+fail500after1   chunks  6  cells  261  runs  41  intended   2  unintended  0  HTTP 500 nn/on/op 189/135/135 proven
+# old client -> new server: 1943 comparisons, 0 differences
+TOTAL 3906 cells + 672 runs, 543 intended, 0 unintended
+```
+
+The other 11 modes (normal at batch 3 and 40, drop:*, dropzero, echo:file, empty, hashall,
+missfold) are also 0 unintended. The 543 intended rows fall under three tags:
+- `cldr-forms`: 322 rows, pl ru ar lv he, in i18next, nested and Rails;
+- `po-slots`: 192 rows, pl ru lv ja zh ko, in po-printf, po-python and po-brace;
+- `onlynew-complete`: 29 rows, i18next and nested.
+
+None is in Android, Fluent or ICU JSON, and none is in ar/he `.po`. The missfold+fail500after1 `.po`
+and only-new chunks answer no HTTP 500 alone: at batch 40 a language makes one request, and 0.2.47
+no longer makes a second. The mode is proven by its Android/Fluent/ICU JSON chunk (81/81/81) and the
+ICU JSON only-new chunk (108/54/54).
+
+### Result (round 6)
+
+On cli 444cb9d + docs (CLI code = 01d0b71) and server 511cb64b (+ docs, head cbc87b53):
+- Diff gate: above.
+- Server (i18n_tool `docs/p047/r6/`):
+  - plural tests of every round, round 6 included, `server-plural-tests-green.txt`: 267 passed, 3 xfailed;
+  - MCP `mcp-tests-green.txt`: 98 passed / 8 skipped, and kaeris-mcp 44 passed / 4 skipped;
+  - full pytest in 4 groups, `full-pytest-compare-94114a89-vs-branch.txt`: 105 failing ids on the base vs 106 on the branch. NEW 2, GONE 1 (the base worktree has no `cli/` beside its backend, as in round 5):
+    - `test_every_file_ends_lines_with_lf.py::test_no_tracked_text_file_has_crlf` is the working copy, not the commit. Two round-6 raw files had CRLF on disk only; their blobs are LF. Normalized, the test passes.
+    - `test_a_suspect_string_travels_alone.py::test_every_multi_key_channel_asks_the_helper[translate_file]` is OPEN. The AST guard wants translate_file to call `_model_batches` by name, and 511cb64b counts the job's calls with `_lang_batches`, which calls `_model_batches` on every path. Behaviour holds: the probe `probe_riders_quarantine.py` (a fold whose plural holds a dictation or an order) makes 0 calls that mix a quarantined key with a clean one. The guard or the call count needs a one-line change before release, which is the director's decision.
+- CLI:
+  - py `r6/cli-py-full.txt`: 928 passed, 39 skipped;
+  - npm `r6/cli-npm-full.txt`: 356/356;
+  - parity beside the server `r6/cli-parity-with-server.txt`: 99 passed, 0 skipped.
+
+Not verified:
+- a real model (how often it drops a fold or writes the number in Arabic zero): needs a paid probe;
+- the refund path end to end;
+- MCP with the real SDK;
+- the server CI (off for billing);
+- npm `--only-new` (not in the npm package);
+- a real `pre-commit` run with 0.2.47 (after PyPI).
+
 ## vs the leaders (missing plural forms when machine-translating)
 
 From the vendors' documentation (21.11, web; nothing run, no accounts):
