@@ -1,0 +1,19 @@
+# round-6 diff gate, 36 chunk reports in C:/Users/Inzagi/projects/kaeris/cli/.claude/worktrees/plural-translate-1121/docs/p047/r6/gate
+fail500after1            chunks  8  cells  243  runs  60  intended   0  unintended  0  order-only   0  HTTP 500 nn/on/op 112/134/130 proven
+fail500burst:1           chunks  6  cells  243  runs  46  intended  56  unintended  0  order-only  88  HTTP 500 nn/on/op 118/108/108 proven
+fail500once              chunks  1  cells  243  runs  39  intended  55  unintended  0  order-only  81  HTTP 500 nn/on/op 23/21/21 proven
+normal                   chunks  2  cells  486  runs  96  intended 110  unintended  0  order-only  76
+drop:few                 chunks  1  cells  243  runs  39  intended  28  unintended  0  order-only   0
+drop:many                chunks  1  cells  243  runs  39  intended  28  unintended  0  order-only   0
+drop:one                 chunks  1  cells  243  runs  39  intended  11  unintended  0  order-only   0
+drop:two                 chunks  1  cells  243  runs  39  intended  41  unintended  0  order-only   0
+drop:zero                chunks  1  cells  243  runs  39  intended  45  unintended  0  order-only   0
+dropzero                 chunks  1  cells  243  runs  39  intended  55  unintended  0  order-only   0
+echo:file                chunks  1  cells  243  runs  39  intended  55  unintended  0  order-only   0
+empty                    chunks  4  cells  243  runs  39  intended   0  unintended  0  order-only   0
+hashall                  chunks  1  cells  243  runs  39  intended  55  unintended  0  order-only   0
+missfold+fail500after1   chunks  6  cells  261  runs  41  intended   2  unintended  0  order-only   0  HTTP 500 nn/on/op 189/135/135 proven
+missfold                 chunks  1  cells  243  runs  39  intended   2  unintended  0  order-only   0
+
+# old client -> new server: 1943 comparisons, 0 differences (rows of a rerun chunk part taken from the rerun)
+TOTAL 3906 cells + 672 runs, 543 intended, 0 unintended
