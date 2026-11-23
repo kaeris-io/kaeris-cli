@@ -628,7 +628,8 @@ class Gate:
                         for x in ("046", "new")) else "RED")
                     self.row(log, "cell", f"{label} {lang}", v,
                              ("order" if order else "") if v == "same" else "old-client",
-                             "" if v == "same" else _diff(old, new))
+                             "" if v == "same" else (_diff(old, new) or "same file, check: " + str(
+                                 {x: (chk[x].get(lang), b_chk[x].get(lang)) for x in ("046", "new")})[:600]))
                 else:
                     v, tag, detail = self.classify(fmt, lang, old, new, b_chk, chk)
                     self.row(log, "cell", f"{label} {lang}", v, tag,

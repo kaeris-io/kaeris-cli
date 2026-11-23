@@ -32,3 +32,15 @@ Reference worktrees (scratchpad): srvprod = i18n_tool 94114a89, cli046 = kaeris-
   b40 fail500after1 po-python -> ar/lv/ja/zh/ko English (content) + nn 15 / op 0 HTTP 500 (B8);
   b40 missfold+fail500after1 po-printf -> every language not delivered, exit 3 vs 0 (s20-C).
 - GREEN gate chunks (r6/gate/): b40-normal 0 unintended.
+- 22.11: gate chunks green (r6/gate/*.txt, see TOTAL lines): model modes at batch 40 all 0 unintended;
+  b3 normal / fail500once / fail500burst:1 (full + only-new) / fail500after1 (full + only-new) 0 unintended,
+  500s proven per chunk. Production key order is nondeterministic with several batches
+  (r6/prod-json-order-nondeterministic-batch3.txt) -> order-only pairs counted apart.
+  echo:file+fail500after1 dropped (0 HTTP 500 anywhere: 0.2.46 makes no 2nd request; r6/gate-dropped-modes/).
+  critic s12/s20 before (3facd368) / after: r6/critic5/ - after: s12 all check046=0, no noise;
+  s20 A-E exit/money/delivery = 0.2.46, next job after A exit 0 (no 503).
+  check 0.2.35/0.2.46/0.2.47 on fresh files: i18n_tool docs/p047/r6/check035-046-047-on-fresh-files.txt (0 worse).
+- 22.11 ~00:47 PC restart. 23.11: committed (cli acb042b, i18n_tool 301ebaf6); missfold+after1 nested
+  rerun (the red was a check crash at the restart: rerun 18 cells same).
+- TODO: missfold+after1 full2 + only-new, aggregate summary, docs/notes/precommit draft, CLI py/npm/parity,
+  server plural + MCP + full pytest 4 groups vs 94114a89, push, CI, cleanup worktrees.
