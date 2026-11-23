@@ -44,3 +44,4 @@ Reference worktrees (scratchpad): srvprod = i18n_tool 94114a89, cli046 = kaeris-
   rerun (the red was a check crash at the restart: rerun 18 cells same).
 - TODO: missfold+after1 full2 + only-new, aggregate summary, docs/notes/precommit draft, CLI py/npm/parity,
   server plural + MCP + full pytest 4 groups vs 94114a89, push, CI, cleanup worktrees.
+- 23.11 STOP (app closing): done = server fix 511cb64b + tests, gate chunks green except missfold+after1 full2 (android,fluent,icu-json: incomplete, rerun) and its only-new; CLI py 928/39s, npm 356/356, parity 99/0 (cli worktree at i18n_tool/cli - remove at end), plural 267, MCP 98+44 done. NEXT: rerun missfold+after1 full2 + only-new, gate_sum.py -> r6/diff-gate-summary.txt, full pytest 4 groups base 94114a89 vs branch, docs Round 6 + release notes, push, CI, remove worktrees (scratchpad cli035/cli046/srvprod/srvr5, i18n_tool/cli).
