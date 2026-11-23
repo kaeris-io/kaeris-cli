@@ -1,0 +1,121 @@
+# diff_gate 2026-11-21 23:25; langs ['de', 'pl', 'ru', 'ar', 'lv', 'he', 'ja', 'zh', 'ko'] (+cy refused); modes normal; formats i18next,nested,rails,po-printf,po-python,po-brace,android,fluent,icu-json; servers BATCH_SIZE=3, MAX_RETRIES=3, breaker 3 failures / 2 s
+# intended differences (anything else is red):
+#   cldr-forms: a JSON/YAML plural set gets the forms its target language needs that the source lacks (pl/ru few+many, ar zero..many, lv zero, he two): new keys beside the set, the set's own forms written from the one folded answer. Guard: only keys of plural sets differ, no key is lost, check 0.2.46 and 0.2.47 report nothing the 0.2.46 file did not have
+#   po-slots: a .po plural entry laid out slot by slot in the target's Plural-Forms order (pl msgstr[2] is the many form; ja/zh/ko one slot = the plural form where a lone %d lets check take it). Guard: header and every non-plural entry byte-identical, check 0.2.47 and check 0.2.46 report nothing new (round 6: no po-single-slot-046 - Arabic/Hebrew with a count go as 0.2.46), and the content guard
+#   content guard (round 6, on cldr-forms and po-slots): no plural key or slot that 0.2.46 translated is English (equal to a source form) in the new file, and each holds its own category's text: a few/many/two/zero form carries the stub's word for it, a one/other form carries none (a form standing in for another is caught)
+#   onlynew-complete: --only-new by this CLI on a target 0.2.46 wrote: a set that lacks a form its language needs is sent once, whole, and charged; written with every form (cldr-forms guard on the file). The next run must charge nothing
+# pids 22900 18152 23900 20976 18212 24748
+# server nn (3d9e405a) up, plural_forms='cldr'
+# server on (3d9e405a) up, plural_forms='cldr'
+# server op (94114a89) up, plural_forms=None
+# cli new = C:\Users\Inzagi\projects\kaeris\cli\.claude\worktrees\plural-translate-1121 (e4593b6)
+# cli 046 = C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\cli046 (d5535f0)
+## mode normal
+  [RED] cell normal        i18next   on~op de <old-client>: -  "post_one": "{{count}} tsopy niy #larenegy", -  "in_other": "{{count}} smetiy niy {{folder}}" +  "in_other": "{{count}} smetiy niy {{folder}}", +  "post_one": "{{count}} tsopy niy #larenegy"
+  [RED] cell normal        i18next   on~op pl <old-client>: -  "cart_one": "{{count}} metiy niy ruoyy tracy", -  "msg_other": "{{count}} segassemy morfy {{name}}" +  "msg_other": "{{count}} segassemy morfy {{name}}", +  "cart_one": "{{count}} metiy niy ruoyy tracy"
+  [RED] cell normal        i18next   on~op he <old-client>: -  "cart_one": "{{count}} טרהמ טנ גסשצ גאצר", -  "msg_other": "{{count}} מהקקאזהק וצסמ {{name}}" +  "msg_other": "{{count}} מהקקאזהק וצסמ {{name}}", +  "cart_one": "{{count}} טרהמ טנ גסשצ גאצר"
+  [intended] cell normal        i18next   nn~op de <cldr-forms>
+  [intended] cell normal        i18next   nn~op pl <cldr-forms>
+  [intended] cell normal        i18next   nn~op ru <cldr-forms>
+  [intended] cell normal        i18next   nn~op ar <cldr-forms>
+  [intended] cell normal        i18next   nn~op lv <cldr-forms>
+  [intended] cell normal        i18next   nn~op he <cldr-forms>
+  [RED] cell normal        i18next/on1   on~op pl <old-client>: -  "place_ordinal_other": "{{count}}hty ecalpy", -  "place_ordinal_one": "{{count}}tsy ecalpy" +  "place_ordinal_one": "{{count}}tsy ecalpy", +  "place_ordinal_other": "{{count}}hty ecalpy"
+  [RED] cell normal        i18next/on1   on~op ar <old-client>: -  "msg_other": "{{count}} شجغغاخجغ حعضش {{name}}", -  "cart_one": "{{count}} ذفجش ذص نضقع تاعف" +  "cart_one": "{{count}} ذفجش ذص نضقع تاعف", +  "msg_other": "{{count}} شجغغاخجغ حعضش {{name}}"
+  [RED] cell normal        i18next/on1   on~op lv <old-client>: -  "place_ordinal_one": "{{count}}tsy ecalpy", -  "msg_other": "{{count}} segassemy morfy {{name}}" +  "msg_other": "{{count}} segassemy morfy {{name}}", +  "place_ordinal_one": "{{count}}tsy ecalpy"
+  [RED] cell normal        i18next/on1   on~op he <old-client>: -  "place_ordinal_one": "{{count}}קר עלאגה", -  "msg_other": "{{count}} מהקקאזהק וצסמ {{name}}" +  "msg_other": "{{count}} מהקקאזהק וצסמ {{name}}", +  "place_ordinal_one": "{{count}}קר עלאגה"
+  [RED] cell normal        i18next/on1   on~op ja <old-client>: -  "in_other": "{{count}} ケトオステ ケセ {{folder}}", -  "post_one": "{{count}} タソテト ケセ #キオセオツアシ" +  "post_one": "{{count}} タソテト ケセ #キオセオツアシ", +  "in_other": "{{count}} ケトオステ ケセ {{folder}}"
+  [RED] cell normal        i18next/on1   on~op zh <old-client>: -  "place_ordinal_other": "{{count}}们在 国中的是了", -  "msg_other": "{{count}} 大了说说的我了说 人到上大 {{name}}" +  "msg_other": "{{count}} 大了说说的我了说 人到上大 {{name}}", +  "place_ordinal_other": "{{count}}们在 国中的是了"
+  [RED] cell normal        i18next/on1   on~op ko <old-client>: -  "cart_one": "{{count}} 자버마파 자하 커거서러 다가러버", -  "place_ordinal_one": "{{count}}머버 너타가다마" +  "place_ordinal_one": "{{count}}머버 너타가다마", +  "cart_one": "{{count}} 자버마파 자하 커거서러 다가러버"
+  [intended] cell normal        i18next/on1   nn~op de <cldr-forms>
+  [intended] cell normal        i18next/on1   nn~op pl <cldr-forms>
+  [intended] cell normal        i18next/on1   nn~op ru <cldr-forms>
+  [intended] cell normal        i18next/on1   nn~op ar <cldr-forms>
+  [intended] cell normal        i18next/on1   nn~op lv <cldr-forms>
+  [intended] cell normal        i18next/on1   nn~op he <cldr-forms>
+  [intended] cell normal        i18next/on1   nn~op ja <cldr-forms>
+  [intended] cell normal        i18next/on1   nn~op zh <cldr-forms>
+  [intended] cell normal        i18next/on1   nn~op ko <cldr-forms>
+  [intended] run normal        i18next/up1   nn~op <onlynew-complete>: exit 0 vs 0, charged 1242 vs 0
+  [intended] cell normal        i18next/up1   nn~op pl <cldr-forms>
+  [intended] cell normal        i18next/up1   nn~op ru <cldr-forms>
+  [intended] cell normal        i18next/up1   nn~op ar <cldr-forms>
+  [intended] cell normal        i18next/up1   nn~op lv <cldr-forms>
+  [intended] cell normal        i18next/up1   nn~op he <cldr-forms>
+  [RED] cell normal        nested    on~op ar <old-client>: -    "title": "ذصبضم", -      "one": "{{count}} بضم", -      "other": "{{count}} بضمجغ" -    } +      "other": "{{count}} بضمجغ", +      "one": "{{count}} بضم" +    "title": "ذصبضم"
+  [RED] cell normal        nested    on~op he <old-client>: -      "other": "{{count, number}} וטלהק", -      "one": "{{count, number}} וטלה" +      "one": "{{count, number}} וטלה", +      "other": "{{count, number}} וטלהק"
+  [RED] cell normal        nested    on~op ja <old-client>: -      "other": "{{count}} イソエオテ", -      "one": "{{count}} イソエ" -      "other": "{{count, number}} カケシオテ", -      "one": "{{count, number}} カケシオ" +      "one": "{{count}} イソエ", +      "other": "{{count}} イソエオテ" +      "one": "{{count, number}} カケシオ", +      "other": "{{count, number}} カケシオテ"
+  [RED] cell normal        nested    on~op ko <old-client>: -      "other": "{{count, number}} 바자타마머", -      "one": "{{count, number}} 바자타마" +      "one": "{{count, number}} 바자타마", +      "other": "{{count, number}} 바자타마머"
+  [intended] cell normal        nested    nn~op de <cldr-forms>
+  [intended] cell normal        nested    nn~op pl <cldr-forms>
+  [intended] cell normal        nested    nn~op ru <cldr-forms>
+  [intended] cell normal        nested    nn~op ar <cldr-forms>
+  [intended] cell normal        nested    nn~op lv <cldr-forms>
+  [intended] cell normal        nested    nn~op he <cldr-forms>
+  [intended] cell normal        nested    nn~op ko <cldr-forms>
+  [RED] cell normal        nested/on1    on~op de <old-client>: -      "other": "{{count}} sexoby", -      "one": "{{count}} xoby" -    "title": "xobniy" +    "title": "xobniy", +      "one": "{{count}} xoby", +      "other": "{{count}} sexoby" +    }
+  [RED] cell normal        nested/on1    on~op pl <old-client>: -      "one": "{{count, number}} elify", -      "other": "{{count, number}} selify" +      "other": "{{count, number}} selify", +      "one": "{{count, number}} elify"
+  [RED] cell normal        nested/on1    on~op ru <old-client>: -    "title": "инбоч", -      "one": "{{count}} боч", -      "other": "{{count}} бочдт" -    } +      "other": "{{count}} бочдт", +      "one": "{{count}} боч" +    "title": "инбоч"
+  [RED] cell normal        nested/on1    on~op ar <old-client>: -      "other": "{{count}} بضمجغ", -      "one": "{{count}} بضم" -    "title": "ذصبضم" +    "title": "ذصبضم", +      "one": "{{count}} بضم", +      "other": "{{count}} بضمجغ" +    }
+  [RED] cell normal        nested/on1    on~op lv <old-client>: -      "other": "{{count, number}} selify", -      "one": "{{count, number}} elify" +      "one": "{{count, number}} elify", +      "other": "{{count, number}} selify"
+  [RED] cell normal        nested/on1    on~op he <old-client>: -      "other": "{{count, number}} וטלהק", -      "one": "{{count, number}} וטלה" -      "other": "{{count}} בסבהק", -      "one": "{{count}} בסב" -    "title": "טנבסב" +    "title": "טנבסב", +      "one": "{{count}} בסב", +      "other": "{{count}} בסבהק" +      "one": "{{count, number}} וטלה", +      "other": "{{count, number}} וטלהק" +    }
+  [RED] cell normal        nested/on1    on~op ja <old-client>: -    "title": "ケセイソエ", -      "one": "{{count}} イソエ", -      "other": "{{count}} イソエオテ" -    } +      "other": "{{count}} イソエオテ", +      "one": "{{count}} イソエ" +    "title": "ケセイソエ"
+  [intended] cell normal        nested/on1    nn~op de <cldr-forms>
+  [intended] cell normal        nested/on1    nn~op pl <cldr-forms>
+  [intended] cell normal        nested/on1    nn~op ru <cldr-forms>
+  [intended] cell normal        nested/on1    nn~op ar <cldr-forms>
+  [intended] cell normal        nested/on1    nn~op lv <cldr-forms>
+  [intended] cell normal        nested/on1    nn~op he <cldr-forms>
+  [intended] cell normal        nested/on1    nn~op ja <cldr-forms>
+  [intended] cell normal        nested/on1    nn~op zh <cldr-forms>
+  [intended] run normal        nested/up1    nn~op <onlynew-complete>: exit 0 vs 0, charged 670 vs 0
+  [intended] cell normal        nested/up1    nn~op pl <cldr-forms>
+  [intended] cell normal        nested/up1    nn~op ru <cldr-forms>
+  [intended] cell normal        nested/up1    nn~op ar <cldr-forms>
+  [intended] cell normal        nested/up1    nn~op lv <cldr-forms>
+  [intended] cell normal        nested/up1    nn~op he <cldr-forms>
+  [intended] cell normal        rails     nn~op pl <cldr-forms>
+  [intended] cell normal        rails     nn~op ru <cldr-forms>
+  [intended] cell normal        rails     nn~op ar <cldr-forms>
+  [intended] cell normal        rails     nn~op lv <cldr-forms>
+  [intended] cell normal        rails     nn~op he <cldr-forms>
+  [intended] cell normal        po-printf nn~op pl <po-slots>
+  [intended] cell normal        po-printf nn~op ru <po-slots>
+  [intended] cell normal        po-printf nn~op lv <po-slots>
+  [intended] cell normal        po-printf nn~op ja <po-slots>
+  [intended] cell normal        po-printf nn~op zh <po-slots>
+  [intended] cell normal        po-printf nn~op ko <po-slots>
+  [intended] cell normal        po-python nn~op pl <po-slots>
+  [intended] cell normal        po-python nn~op ru <po-slots>
+  [intended] cell normal        po-python nn~op lv <po-slots>
+  [intended] cell normal        po-python nn~op ja <po-slots>
+  [intended] cell normal        po-python nn~op zh <po-slots>
+  [intended] cell normal        po-python nn~op ko <po-slots>
+  [intended] cell normal        po-brace  nn~op pl <po-slots>
+  [intended] cell normal        po-brace  nn~op ru <po-slots>
+  [intended] cell normal        po-brace  nn~op lv <po-slots>
+  [intended] cell normal        po-brace  nn~op ja <po-slots>
+  [intended] cell normal        po-brace  nn~op zh <po-slots>
+  [intended] cell normal        po-brace  nn~op ko <po-slots>
+  [RED] cell normal        android   on~op de <old-client>
+  [RED] cell normal        android   on~op pl <old-client>
+  [RED] cell normal        android   on~op ja <old-client>
+  [RED] cell normal        android   nn~op de <bytes>: this format has no intended difference | 
+  [RED] cell normal        android   nn~op ar <bytes>: this format has no intended difference | 
+  [RED] cell normal        android   nn~op zh <bytes>: this format has no intended difference | 
+  [RED] cell normal        icu-json  on~op ar <old-client>: -  "msg": "{count, plural, =0 {صض شجغغاخجغ} zero {# شجغغاخجغ حعضش {name} ze} one {ضصج شجغغاخج حعضش {name}} two {# شجغغاخجغ حعضش {name} tw} few {# شجغغاخجغ حعضش {name} fe} many {# شجغغاخجغ حعضش {name} ma} other {# شجغغاخجغ حعضش {name}}}", -  "items": "{n, plural, zero {{n} ذفجشغ ze} one {{n} ذفجش} two {{n} ذفجشغ tw} few {{n} ذفجشغ fe} many {{n} ذفجشغ ma} other {{n} ذفجشغ}}" +  "items": "{n, plural, zero {{n} ذفجشغ ze}
+  [RED] cell normal        icu-json  nn~op ru <bytes>: this format has no intended difference | -  "msg": "{count, plural, =0 {но мдттаждт} one {онд мдттажд есом {name}} few {# мдттаждт есом {name} fe} many {# мдттаждт есом {name} ma} other {# мдттаждт есом {name}}}", -  "items": "{n, plural, one {{n} иудм} few {{n} иудмт fe} many {{n} иудмт ma} other {{n} иудмт}}" +  "items": "{n, plural, one {{n} иудм} few {{n} иудмт fe} many {{n} иудмт ma} other {{n} иудмт}}", +  "msg": "{count, plural, =0 {но мдттаждт} one 
+  [RED] cell normal        icu-json  nn~op ar <bytes>: this format has no intended difference | -  "msg": "{count, plural, =0 {صض شجغغاخجغ} zero {# شجغغاخجغ حعضش {name} ze} one {ضصج شجغغاخج حعضش {name}} two {# شجغغاخجغ حعضش {name} tw} few {# شجغغاخجغ حعضش {name} fe} many {# شجغغاخجغ حعضش {name} ma} other {# شجغغاخجغ حعضش {name}}}", -  "items": "{n, plural, zero {{n} ذفجشغ ze} one {{n} ذفجش} two {{n} ذفجشغ tw} few {{n} ذفجشغ fe} many {{n} ذفجشغ ma} other {{n} ذفجشغ}}" +  "items": "{n, plural, zero {{n} ذفجشغ ze}
+  [RED] cell normal        icu-json  nn~op zh <bytes>: this format has no intended difference | -  "msg": "{count, plural, =0 {来上 大了说说的我了说} other {# 大了说说的我了说 人到上大 {name}}}", -  "items": "{n, plural, other {{n} 有们了大说}}" +  "items": "{n, plural, other {{n} 有们了大说}}", +  "msg": "{count, plural, =0 {来上 大了说说的我了说} other {# 大了说说的我了说 人到上大 {name}}}"
+  [RED] cell normal        icu-json/on1  on~op lv <old-client>: -  "msg": "{count, plural, =0 {ony segassemy} zero {# segassemy morfy {name} ze} one {enoy egassemy morfy {name}} other {# segassemy morfy {name}}}", -  "items": "{n, plural, zero {{n} smetiy ze} one {{n} metiy} other {{n} smetiy}}" +  "items": "{n, plural, zero {{n} smetiy ze} one {{n} metiy} other {{n} smetiy}}", +  "msg": "{count, plural, =0 {ony segassemy} zero {# segassemy morfy {name} ze} one {enoy egassemy mor
+  [RED] cell normal        icu-json/on1  nn~op de <bytes>: this format has no intended difference | -  "msg": "{count, plural, =0 {ony segassemy} one {enoy egassemy morfy {name}} other {# segassemy morfy {name}}}", -  "items": "{n, plural, one {{n} metiy} other {{n} smetiy}}" +  "items": "{n, plural, one {{n} metiy} other {{n} smetiy}}", +  "msg": "{count, plural, =0 {ony segassemy} one {enoy egassemy morfy {name}} other {# segassemy morfy {name}}}"
+  [RED] cell normal        icu-json/on1  nn~op pl <bytes>: this format has no intended difference | -  "msg": "{count, plural, =0 {ony segassemy} one {enoy egassemy morfy {name}} few {# segassemy morfy {name} fe} many {# segassemy morfy {name} ma} other {# segassemy morfy {name}}}", -  "items": "{n, plural, one {{n} metiy} few {{n} smetiy fe} many {{n} smetiy ma} other {{n} smetiy}}" +  "items": "{n, plural, one {{n} metiy} few {{n} smetiy fe} many {{n} smetiy ma} other {{n} smetiy}}", +  "msg": "{count, plural, =0
+  [RED] cell normal        icu-json/on1  nn~op ar <bytes>: this format has no intended difference | -  "msg": "{count, plural, =0 {صض شجغغاخجغ} zero {# شجغغاخجغ حعضش {name} ze} one {ضصج شجغغاخج حعضش {name}} two {# شجغغاخجغ حعضش {name} tw} few {# شجغغاخجغ حعضش {name} fe} many {# شجغغاخجغ حعضش {name} ma} other {# شجغغاخجغ حعضش {name}}}", -  "items": "{n, plural, zero {{n} ذفجشغ ze} one {{n} ذفجش} two {{n} ذفجشغ tw} few {{n} ذفجشغ fe} many {{n} ذفجشغ ma} other {{n} ذفجشغ}}" +  "items": "{n, plural, zero {{n} ذفجشغ ze}
+  [RED] cell normal        icu-json/on1  nn~op he <bytes>: this format has no intended difference | -  "msg": "{count, plural, =0 {נס מהקקאזהק} one {סנה מהקקאזה וצסמ {name}} two {# מהקקאזהק וצסמ {name} tw} other {# מהקקאזהק וצסמ {name}}}", -  "items": "{n, plural, one {{n} טרהמ} two {{n} טרהמק tw} other {{n} טרהמק}}" +  "items": "{n, plural, one {{n} טרהמ} two {{n} טרהמק tw} other {{n} טרהמק}}", +  "msg": "{count, plural, =0 {נס מהקקאזהק} one {סנה מהקקאזה וצסמ {name}} two {# מהקקאזהק וצסמ {name} tw} other {# מהקקאז
+  [RED] cell normal        icu-json/on1  nn~op ja <bytes>: this format has no intended difference | -  "msg": "{count, plural, =0 {セソ スオテテアキオテ} other {# スオテテアキオテ カツソス {name}}}", -  "items": "{n, plural, other {{n} ケトオステ}}" +  "items": "{n, plural, other {{n} ケトオステ}}", +  "msg": "{count, plural, =0 {セソ スオテテアキオテ} other {# スオテテアキオテ カツソス {name}}}"
+# stopped pids 22900 18152 23900 20976 18212 24748: rc [1, 1, 1, 1, 1, 1]
+
+# intended by tag: {"cldr-forms": 45, "onlynew-complete": 2, "po-slots": 18}
+# old client -> new server: 120 comparisons, 26 differences
+# same keys and values in another key order (batch completion order, production too): 20 (13 old client, 7 new)
+TOTAL 243 cells + 39 runs + 0 failure proofs, 65 intended, 37 unintended (334s)

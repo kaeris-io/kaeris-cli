@@ -1,0 +1,78 @@
+# pids 6872 18528 22488
+# server new up, plural_forms='cldr'
+# server prod up, plural_forms=None
+## stub mode = fail500after1,cell:1
+== A-outage [046->prod]: exit 0; charged ['291']
+   | ✓ Wrote 3 file(s) to C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\c5-after\s20-A-outage-046
+   ar: {"%d file": ["%d حذسج", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ"], "One message from %s": ["ضصج شجغغاخج حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s"], "One file": ["ضصج حذسج", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ"], "Inbox": ["ذصبضم"], "Settings": ["غجففذصخغ"], "Sign
+   lv: {"%d file": ["%d elify", "%d selify", "%d selify"], "One message from %s": ["enoy egassemy morfy %s", "%d segassemy morfy %s", "%d segassemy morfy %s"], "One file": ["enoy elify", "%(count)s selify", "%(count)s selify"], "Inbox": ["xobniy"], "Settings": ["sgnittesy"], "Sign out": ["ngisy tuoy"]}
+   ja: {"%d file": ["%d カケシオ"], "One message from %s": ["ソセオ スオテテアキオ カツソス %s"], "One file": ["ソセオ カケシオ"], "Inbox": ["ケセイソエ"], "Settings": ["テオトトケセキテ"], "Sign out": ["テケキセ ソアト"]}
+## stub mode = normal,cell:2
+   next job (another customer, normal provider) on prod: exit 0; ['✓ Wrote 1 file(s) to C:\\Users\\Inzagi\\AppData\\Local\\Temp\\claude\\a43205edf0b1eb40\\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\\scratchpad\\c5-after\\s20-A-outage-046-next', '12 charged']
+## stub mode = fail500after1,cell:3
+== A-outage [new->new]: exit 0; charged ['291']
+   | [stderr] using C:\Users\Inzagi\projects\kaeris\cli\.claude\worktrees\plural-translate-1121\kaeris\__init__.py 0.2.47
+   | ✓ Wrote 3 file(s) to C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\c5-after\s20-A-outage-new
+   ar: {"%d file": ["%d حذسج", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ"], "One message from %s": ["ضصج شجغغاخج حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s"], "One file": ["ضصج حذسج", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ"], "Inbox": ["ذصبضم"], "Settings": ["غجففذصخغ"], "Sign
+   lv: {"%d file": ["%d selify ze", "%d elify", "%d selify"], "One message from %s": ["enoy egassemy morfy %s", "%d segassemy morfy %s", "%d segassemy morfy %s"], "One file": ["enoy elify", "%(count)s selify", "%(count)s selify"], "Inbox": ["xobniy"], "Settings": ["sgnittesy"], "Sign out": ["ngisy tuoy"]}
+   ja: {"%d file": ["%d カケシオテ"], "One message from %s": ["ソセオ スオテテアキオ カツソス %s"], "One file": ["ソセオ カケシオ"], "Inbox": ["ケセイソエ"], "Settings": ["テオトトケセキテ"], "Sign out": ["テケキセ ソアト"]}
+## stub mode = normal,cell:4
+   next job (another customer, normal provider) on new: exit 0; ['✓ Wrote 1 file(s) to C:\\Users\\Inzagi\\AppData\\Local\\Temp\\claude\\a43205edf0b1eb40\\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\\scratchpad\\c5-after\\s20-A-outage-new-next', '12 charged']
+## stub mode = fail500burst:1,cell:5
+== B-blip [046->prod]: exit 0; charged ['291']
+   | ✓ Wrote 3 file(s) to C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\c5-after\s20-B-blip-046
+   ar: {"%d file": ["%d حذسج", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ"], "One message from %s": ["ضصج شجغغاخج حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s"], "One file": ["ضصج حذسج", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ"], "Inbox": ["ذصبضم"], "Settings": ["غجففذصخغ"], "Sign
+   lv: {"%d file": ["%d elify", "%d selify", "%d selify"], "One message from %s": ["enoy egassemy morfy %s", "%d segassemy morfy %s", "%d segassemy morfy %s"], "One file": ["enoy elify", "%(count)s selify", "%(count)s selify"], "Inbox": ["xobniy"], "Settings": ["sgnittesy"], "Sign out": ["ngisy tuoy"]}
+   ja: {"%d file": ["%d カケシオ"], "One message from %s": ["ソセオ スオテテアキオ カツソス %s"], "One file": ["ソセオ カケシオ"], "Inbox": ["ケセイソエ"], "Settings": ["テオトトケセキテ"], "Sign out": ["テケキセ ソアト"]}
+## stub mode = fail500burst:1,cell:6
+== B-blip [new->new]: exit 0; charged ['291']
+   | [stderr] using C:\Users\Inzagi\projects\kaeris\cli\.claude\worktrees\plural-translate-1121\kaeris\__init__.py 0.2.47
+   | ✓ Wrote 3 file(s) to C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\c5-after\s20-B-blip-new
+   ar: {"%d file": ["%d حذسج", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ"], "One message from %s": ["ضصج شجغغاخج حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s"], "One file": ["ضصج حذسج", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ"], "Inbox": ["ذصبضم"], "Settings": ["غجففذصخغ"], "Sign
+   lv: {"%d file": ["%d selify ze", "%d elify", "%d selify"], "One message from %s": ["enoy egassemy morfy %s", "%d segassemy morfy %s", "%d segassemy morfy %s"], "One file": ["enoy elify", "%(count)s selify", "%(count)s selify"], "Inbox": ["xobniy"], "Settings": ["sgnittesy"], "Sign out": ["ngisy tuoy"]}
+   ja: {"%d file": ["%d カケシオテ"], "One message from %s": ["ソセオ スオテテアキオ カツソス %s"], "One file": ["ソセオ カケシオ"], "Inbox": ["ケセイソエ"], "Settings": ["テオトトケセキテ"], "Sign out": ["テケキセ ソアト"]}
+## stub mode = missfold,fail500after1,cell:7
+== C-missfold-outage [046->prod]: exit 0; charged ['108']
+   | ✓ Wrote 3 file(s) to C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\c5-after\s20-C-missfold-outage-046
+   ar: {"%d file": ["%d حذسج", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ"], "%d message": ["%d شجغغاخج", "%d شجغغاخجغ", "%d شجغغاخجغ", "%d شجغغاخجغ", "%d شجغغاخجغ", "%d شجغغاخجغ"]}
+   lv: {"%d file": ["%d elify", "%d selify", "%d selify"], "%d message": ["%d egassemy", "%d segassemy", "%d segassemy"]}
+   ja: {"%d file": ["%d カケシオ"], "%d message": ["%d スオテテアキオ"]}
+## stub mode = missfold,fail500after1,cell:8
+== C-missfold-outage [new->new]: exit 0; charged ['108']
+   | [stderr] using C:\Users\Inzagi\projects\kaeris\cli\.claude\worktrees\plural-translate-1121\kaeris\__init__.py 0.2.47
+   | ✓ Wrote 3 file(s) to C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\c5-after\s20-C-missfold-outage-new
+   | ! 4 plural(s) not written in every form of their own:
+   | [lv] '%d file': the model left the plural out; written as before 0.2.47: msgstr[0] (zero) holds the singular, msgstr[2] (other) repeats msgstr[1] (one)
+   | [lv] '%d message': the model left the plural out; written as before 0.2.47: msgstr[0] (zero) holds the singular, msgstr[2] (other) repeats msgstr[1] (one)
+   | [ja] '%d file': the model left the plural out; msgstr[0] holds the singular, as before 0.2.47
+   | [ja] '%d message': the model left the plural out; msgstr[0] holds the singular, as before 0.2.47
+   ar: {"%d file": ["%d حذسج", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ"], "%d message": ["%d شجغغاخج", "%d شجغغاخجغ", "%d شجغغاخجغ", "%d شجغغاخجغ", "%d شجغغاخجغ", "%d شجغغاخجغ"]}
+   lv: {"%d file": ["%d elify", "%d selify", "%d selify"], "%d message": ["%d egassemy", "%d segassemy", "%d segassemy"]}
+   ja: {"%d file": ["%d カケシオ"], "%d message": ["%d スオテテアキオ"]}
+## stub mode = fail500burst:1,cell:9
+== D-blip-1lang [046->prod]: exit 0; charged ['97']
+   | ✓ Wrote 1 file(s) to C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\c5-after\s20-D-blip-1lang-046
+   ar: <no file>
+   lv: <no file>
+   ja: {"%d file": ["%d カケシオ"], "One message from %s": ["ソセオ スオテテアキオ カツソス %s"], "One file": ["ソセオ カケシオ"], "Inbox": ["ケセイソエ"], "Settings": ["テオトトケセキテ"], "Sign out": ["テケキセ ソアト"]}
+## stub mode = fail500burst:1,cell:10
+== D-blip-1lang [new->new]: exit 0; charged ['97']
+   | [stderr] using C:\Users\Inzagi\projects\kaeris\cli\.claude\worktrees\plural-translate-1121\kaeris\__init__.py 0.2.47
+   | ✓ Wrote 1 file(s) to C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\c5-after\s20-D-blip-1lang-new
+   ar: <no file>
+   lv: <no file>
+   ja: {"%d file": ["%d カケシオテ"], "One message from %s": ["ソセオ スオテテアキオ カツソス %s"], "One file": ["ソセオ カケシオ"], "Inbox": ["ケセイソエ"], "Settings": ["テオトトケセキテ"], "Sign out": ["テケキセ ソアト"]}
+## stub mode = fail500after1,cell:11
+== E-outage-1lang [046->prod]: exit 0; charged ['97']
+   | ✓ Wrote 1 file(s) to C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\c5-after\s20-E-outage-1lang-046
+   ar: <no file>
+   lv: <no file>
+   ja: {"%d file": ["%d カケシオ"], "One message from %s": ["ソセオ スオテテアキオ カツソス %s"], "One file": ["ソセオ カケシオ"], "Inbox": ["ケセイソエ"], "Settings": ["テオトトケセキテ"], "Sign out": ["テケキセ ソアト"]}
+## stub mode = fail500after1,cell:12
+== E-outage-1lang [new->new]: exit 0; charged ['97']
+   | [stderr] using C:\Users\Inzagi\projects\kaeris\cli\.claude\worktrees\plural-translate-1121\kaeris\__init__.py 0.2.47
+   | ✓ Wrote 1 file(s) to C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\c5-after\s20-E-outage-1lang-new
+   ar: <no file>
+   lv: <no file>
+   ja: {"%d file": ["%d カケシオテ"], "One message from %s": ["ソセオ スオテテアキオ カツソス %s"], "One file": ["ソセオ カケシオ"], "Inbox": ["ケセイソエ"], "Settings": ["テオトトケセキテ"], "Sign out": ["テケキセ ソアト"]}
+# stopped pids 6872 18528 22488: rc [1, 1, 1]

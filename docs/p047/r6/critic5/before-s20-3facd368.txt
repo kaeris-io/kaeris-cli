@@ -1,0 +1,103 @@
+# pids 21980 21136 21204
+# server new up, plural_forms='cldr'
+# server prod up, plural_forms=None
+## stub mode = fail500after1,cell:1
+== A-outage [046->prod]: exit 0; charged ['291']
+   | ✓ Wrote 3 file(s) to C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\c5-before\s20-A-outage-046
+   ar: {"%d file": ["%d حذسج", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ"], "One message from %s": ["ضصج شجغغاخج حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s"], "One file": ["ضصج حذسج", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ"], "Inbox": ["ذصبضم"], "Settings": ["غجففذصخغ"], "Sign
+   lv: {"%d file": ["%d elify", "%d selify", "%d selify"], "One message from %s": ["enoy egassemy morfy %s", "%d segassemy morfy %s", "%d segassemy morfy %s"], "One file": ["enoy elify", "%(count)s selify", "%(count)s selify"], "Inbox": ["xobniy"], "Settings": ["sgnittesy"], "Sign out": ["ngisy tuoy"]}
+   ja: {"%d file": ["%d カケシオ"], "One message from %s": ["ソセオ スオテテアキオ カツソス %s"], "One file": ["ソセオ カケシオ"], "Inbox": ["ケセイソエ"], "Settings": ["テオトトケセキテ"], "Sign out": ["テケキセ ソアト"]}
+## stub mode = normal,cell:2
+   next job (another customer, normal provider) on prod: exit 0; ['✓ Wrote 1 file(s) to C:\\Users\\Inzagi\\AppData\\Local\\Temp\\claude\\a43205edf0b1eb40\\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\\scratchpad\\c5-before\\s20-A-outage-046-next', '12 charged']
+## stub mode = fail500after1,cell:3
+== A-outage [new->new]: exit 0; charged ['291']
+   | [stderr] using C:\Users\Inzagi\projects\kaeris\cli\.claude\worktrees\plural-translate-1121\kaeris\__init__.py 0.2.47
+   | ✓ Wrote 3 file(s) to C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\c5-before\s20-A-outage-new
+   | ! 6 plural(s) not written in every form of their own:
+   | [ar] 'One message from %s': msgstr[0] (zero) would not pass `kaeris check` (invented placeholder %d (not in source)); translated as before 0.2.47, which failed too: the source text may stand there
+   | [ar] 'One file': msgstr[0] (zero) would not pass `kaeris check` (invented placeholder %(count)s (not in source)); translated as before 0.2.47, which failed too: the source text may stand there
+   | [lv] 'One message from %s': msgstr[1] (one: 1, 21, 31…) stands for more than one number and needs %d, which the answer's one form leaves out; translated as before 0.2.47, which failed too: the source text may stand there
+   | [lv] 'One file': msgstr[1] (one: 1, 21, 31…) stands for more than one number and needs %(count)s, which the answer's one form leaves out; translated as before 0.2.47, which failed too: the source text may stand there
+   | [ja] 'One message from %s': msgstr[0] (other) would not pass `kaeris check` (invented placeholder %d (not in source)); translated as before 0.2.47, which failed too: the source text may stand there
+   | [ja] 'One file': msgstr[0] (other) would not pass `kaeris check` (invented placeholder %(count)s (not in source)); translated as before 0.2.47, which failed too: the source text may stand there
+   ar: {"%d file": ["%d حذسجغ ze", "%d حذسج", "%d حذسجغ tw", "%d حذسجغ fe", "%d حذسجغ ma", "%d حذسجغ"], "One message from %s": ["One message from %s", "%d messages from %s", "%d messages from %s", "%d messages from %s", "%d messages from %s", "%d messages from %s"], "One file": ["One file", "%(count)s files", "%(count)s files", "%(count)s files", "%(count)s files", "%(count)s files"], "Inbox": ["ذصبضم"], "Settings": ["غجففذ
+   lv: {"%d file": ["%d selify ze", "%d elify", "%d selify"], "One message from %s": ["One message from %s", "%d messages from %s", "%d messages from %s"], "One file": ["One file", "%(count)s files", "%(count)s files"], "Inbox": ["xobniy"], "Settings": ["sgnittesy"], "Sign out": ["ngisy tuoy"]}
+   ja: {"%d file": ["%d カケシオテ"], "One message from %s": ["One message from %s"], "One file": ["One file"], "Inbox": ["ケセイソエ"], "Settings": ["テオトトケセキテ"], "Sign out": ["テケキセ ソアト"]}
+## stub mode = normal,cell:4
+   next job (another customer, normal provider) on new: exit 1; ['✗ HTTP 503: The translation provider is not responding right now. Nothing was started and nothing was charged — please try again in a minute.']
+## stub mode = fail500burst:1,cell:5
+== B-blip [046->prod]: exit 0; charged ['291']
+   | ✓ Wrote 3 file(s) to C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\c5-before\s20-B-blip-046
+   ar: {"%d file": ["%d حذسج", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ"], "One message from %s": ["ضصج شجغغاخج حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s"], "One file": ["ضصج حذسج", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ"], "Inbox": ["ذصبضم"], "Settings": ["غجففذصخغ"], "Sign
+   lv: {"%d file": ["%d elify", "%d selify", "%d selify"], "One message from %s": ["enoy egassemy morfy %s", "%d segassemy morfy %s", "%d segassemy morfy %s"], "One file": ["enoy elify", "%(count)s selify", "%(count)s selify"], "Inbox": ["xobniy"], "Settings": ["sgnittesy"], "Sign out": ["ngisy tuoy"]}
+   ja: {"%d file": ["%d カケシオ"], "One message from %s": ["ソセオ スオテテアキオ カツソス %s"], "One file": ["ソセオ カケシオ"], "Inbox": ["ケセイソエ"], "Settings": ["テオトトケセキテ"], "Sign out": ["テケキセ ソアト"]}
+## stub mode = fail500burst:1,cell:6
+== B-blip [new->new]: exit 3; charged ['291']
+   | [stderr] using C:\Users\Inzagi\projects\kaeris\cli\.claude\worktrees\plural-translate-1121\kaeris\__init__.py 0.2.47
+   | ✓ Wrote 1 file(s) to C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\c5-before\s20-B-blip-new
+   | [lv] _error: Translation failed for this language — source text kept as fallback.
+   | [ja] _error: Translation failed for this language — source text kept as fallback.
+   | ! 7 plural(s) not written in every form of their own:
+   | [lv] '%d file': the model left the plural out; written as before 0.2.47: msgstr[0] (zero) holds the singular, msgstr[2] (other) repeats msgstr[1] (one)
+   | [lv] 'One message from %s': the model left the plural out; written as before 0.2.47: msgstr[0] (zero) holds the singular, msgstr[2] (other) repeats msgstr[1] (one)
+   | [lv] 'One file': the model left the plural out; written as before 0.2.47: msgstr[0] (zero) holds the singular, msgstr[2] (other) repeats msgstr[1] (one)
+   | [ja] 'One message from %s': the model left the plural out; msgstr[0] holds the singular, as before 0.2.47
+   | [ja] 'One file': the model left the plural out; msgstr[0] holds the singular, as before 0.2.47
+   | ! backup model google/gemini-3.1-flash-lite answered instead of openai/gpt-6-luna (1 batch, ar): primary failed on attempt 1: HTTP 500
+   | ! not delivered: ja, lv
+   | ! 2 language(s) fell back to source text (not translated): lv, ja
+   ar: {"%d file": ["%d حذسجغ ze", "%d حذسج", "%d حذسجغ tw", "%d حذسجغ fe", "%d حذسجغ ma", "%d حذسجغ"], "One message from %s": ["ضصج شجغغاخج حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s", "%d شجغغاخجغ حعضش %s"], "One file": ["ضصج حذسج", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ", "%(count)s حذسجغ"], "Inbox": ["ذصبضم"], "Settings": ["غجففذ
+   lv: <no file>
+   ja: <no file>
+## stub mode = missfold,fail500after1,cell:7
+== C-missfold-outage [046->prod]: exit 0; charged ['108']
+   | ✓ Wrote 3 file(s) to C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\c5-before\s20-C-missfold-outage-046
+   ar: {"%d file": ["%d حذسج", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ", "%d حذسجغ"], "%d message": ["%d شجغغاخج", "%d شجغغاخجغ", "%d شجغغاخجغ", "%d شجغغاخجغ", "%d شجغغاخجغ", "%d شجغغاخجغ"]}
+   lv: {"%d file": ["%d elify", "%d selify", "%d selify"], "%d message": ["%d egassemy", "%d segassemy", "%d segassemy"]}
+   ja: {"%d file": ["%d カケシオ"], "%d message": ["%d スオテテアキオ"]}
+## stub mode = missfold,fail500after1,cell:8
+== C-missfold-outage [new->new]: exit 3; charged ['108']
+   | [stderr] using C:\Users\Inzagi\projects\kaeris\cli\.claude\worktrees\plural-translate-1121\kaeris\__init__.py 0.2.47
+   | ✓ Wrote 0 file(s):
+   | [ar] %d file: plural is missing the few/many/two/zero form(s) ar requires
+   | [ar] %d message: plural is missing the few/many/two/zero form(s) ar requires
+   | [ar] %d file: may be untranslated — no target-language script, still reads as source text
+   | [ar] %d message: may be untranslated — no target-language script, still reads as source text
+   | [lv] %d file: may be untranslated — identical to the source text
+   | [lv] %d message: may be untranslated — identical to the source text
+   | [ja] %d file: may be untranslated — no target-language script, still reads as source text
+   | [ja] %d message: may be untranslated — no target-language script, still reads as source text
+   | ! 6 plural(s) not written in every form of their own:
+   | [ar] '%d file': the model left the plural out; translated as before 0.2.47, which failed too: the source text may stand there
+   | [ar] '%d message': the model left the plural out; translated as before 0.2.47, which failed too: the source text may stand there
+   | [lv] '%d file': the model left the plural out; translated as before 0.2.47, which failed too: the source text may stand there
+   ar: <no file>
+   lv: <no file>
+   ja: <no file>
+## stub mode = fail500burst:1,cell:9
+== D-blip-1lang [046->prod]: exit 0; charged ['97']
+   | ✓ Wrote 1 file(s) to C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\c5-before\s20-D-blip-1lang-046
+   ar: <no file>
+   lv: <no file>
+   ja: {"%d file": ["%d カケシオ"], "One message from %s": ["ソセオ スオテテアキオ カツソス %s"], "One file": ["ソセオ カケシオ"], "Inbox": ["ケセイソエ"], "Settings": ["テオトトケセキテ"], "Sign out": ["テケキセ ソアト"]}
+## stub mode = fail500burst:1,cell:10
+== D-blip-1lang [new->new]: exit 1; charged []
+   | [stderr] using C:\Users\Inzagi\projects\kaeris\cli\.claude\worktrees\plural-translate-1121\kaeris\__init__.py 0.2.47
+   | ✗ HTTP 503: The translation provider is not responding right now. Nothing was started and nothing was charged — please try again in a minute.
+   ar: <no file>
+   lv: <no file>
+   ja: <no file>
+## stub mode = fail500after1,cell:11
+== E-outage-1lang [046->prod]: exit 0; charged ['97']
+   | ✓ Wrote 1 file(s) to C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\c5-before\s20-E-outage-1lang-046
+   ar: <no file>
+   lv: <no file>
+   ja: {"%d file": ["%d カケシオ"], "One message from %s": ["ソセオ スオテテアキオ カツソス %s"], "One file": ["ソセオ カケシオ"], "Inbox": ["ケセイソエ"], "Settings": ["テオトトケセキテ"], "Sign out": ["テケキセ ソアト"]}
+## stub mode = fail500after1,cell:12
+== E-outage-1lang [new->new]: exit 1; charged []
+   | [stderr] using C:\Users\Inzagi\projects\kaeris\cli\.claude\worktrees\plural-translate-1121\kaeris\__init__.py 0.2.47
+   | ✗ HTTP 503: The translation provider is not responding right now. Nothing was started and nothing was charged — please try again in a minute.
+   ar: <no file>
+   lv: <no file>
+   ja: <no file>
+# stopped pids 21980 21136 21204: rc [1, 1, 1]

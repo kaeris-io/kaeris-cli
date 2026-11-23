@@ -1,0 +1,29 @@
+# diff_gate 2026-11-22 00:15; langs ['de', 'pl', 'ru', 'ar', 'lv'] (+cy refused); modes fail500burst:1; formats i18next; servers BATCH_SIZE=3, MAX_RETRIES=3, breaker 3 failures / 2 s
+# intended differences (anything else is red):
+#   cldr-forms: a JSON/YAML plural set gets the forms its target language needs that the source lacks (pl/ru few+many, ar zero..many, lv zero, he two): new keys beside the set, the set's own forms written from the one folded answer. Guard: only keys of plural sets differ, no key is lost, check 0.2.46 and 0.2.47 report nothing the 0.2.46 file did not have
+#   po-slots: a .po plural entry laid out slot by slot in the target's Plural-Forms order (pl msgstr[2] is the many form; ja/zh/ko one slot = the plural form where a lone %d lets check take it). Guard: header and every non-plural entry byte-identical, check 0.2.47 and check 0.2.46 report nothing new (round 6: no po-single-slot-046 - Arabic/Hebrew with a count go as 0.2.46), and the content guard
+#   content guard (round 6, on cldr-forms and po-slots): no plural key or slot that 0.2.46 translated is English (equal to a source form) in the new file, and each holds its own category's text: a few/many/two/zero form carries the stub's word for it, a one/other form carries none (a form standing in for another is caught)
+#   onlynew-complete: --only-new by this CLI on a target 0.2.46 wrote: a set that lacks a form its language needs is sent once, whole, and charged; written with every form (cldr-forms guard on the file). The next run must charge nothing
+# pids 17380 13140 19624 5796 24212 21532
+# server nn (3d9e405a) up, plural_forms='cldr'
+# server on (3d9e405a) up, plural_forms='cldr'
+# server op (94114a89) up, plural_forms=None
+# cli new = C:\Users\Inzagi\projects\kaeris\cli\.claude\worktrees\plural-translate-1121 (e4593b6)
+# cli 046 = C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\cli046 (d5535f0)
+## mode fail500burst:1
+  [intended] cell fail500burst:1 i18next/on1   nn~op pl <cldr-forms>
+  [intended] cell fail500burst:1 i18next/on1   nn~op ru <cldr-forms>
+  [intended] cell fail500burst:1 i18next/on1   nn~op ar <cldr-forms>
+  [intended] cell fail500burst:1 i18next/on1   nn~op lv <cldr-forms>
+  [intended] run fail500burst:1 i18next/up1   nn~op <onlynew-complete>: exit 0 vs 0, charged 979 vs 0
+  [intended] cell fail500burst:1 i18next/up1   nn~op pl <cldr-forms>
+  [intended] cell fail500burst:1 i18next/up1   nn~op ru <cldr-forms>
+  [intended] cell fail500burst:1 i18next/up1   nn~op ar <cldr-forms>
+  [intended] cell fail500burst:1 i18next/up1   nn~op lv <cldr-forms>
+# fail500burst:1: HTTP 500 answered: {"nn": 9, "on": 5, "op": 5}
+# stopped pids 17380 13140 19624 5796 24212 21532: rc [1, 1, 1, 1, 1, 1]
+
+# intended by tag: {"cldr-forms": 8, "onlynew-complete": 1}
+# old client -> new server: 6 comparisons, 0 differences
+# same keys and values in another key order (batch completion order, production too): 6 (5 old client, 1 new)
+TOTAL 15 cells + 7 runs + 1 failure proofs, 9 intended, 0 unintended (67s)

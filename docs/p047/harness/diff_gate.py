@@ -27,6 +27,11 @@ any of the three servers saw none is red. A mode `a+b` is the stub's flags a and
 (`missfold+fail500after1`: the model leaves the plurals out and the provider fails after a
 language's first request). Intended differences also pass content guards (see classify).
 
+Key order: with several batches per language, production itself writes a JSON/YAML file's keys in
+the order its batches come back (r6/prod-json-order-nondeterministic-batch3.txt: 046->prod twice,
+same input, other order). Such a pair, same keys and values in another order, is "same" with the
+note `order` and counted on its own line; at --batch-size 40 (one batch) there must be none.
+
 The modes of round 6, in two invocations (the servers' BATCH_SIZE is fixed per invocation):
   --batch-size 3:  the 11 model modes, fail500once (every run's first request fails once, the
                    retry answers), fail500burst:1 (every language's second request fails once),
@@ -485,9 +490,9 @@ class Gate:
         f_new = {v: self.findings(chk_new[v].get(lang)) for v in ("046", "new")}
         c_old = {v: (chk_old[v].get(lang) or {}).get("code") for v in ("046", "new")}
         c_new = {v: (chk_new[v].get(lang) or {}).get("code") for v in ("046", "new")}
-        if old == new:
+        if old == new or self.order_only(kind, old, new):
             if f_old == f_new and c_old == c_new:
-                return "same", "", ""
+                return "same", ("" if old == new else "order"), ""
             return "RED", "check", f"same file, other check: {f_old} vs {f_new}"
         if old is None or new is None:
             return "RED", "delivery", f"file {'missing in 046->prod' if old is None else 'missing in new->new'}"
@@ -530,6 +535,31 @@ class Gate:
         if extra046 or (c_new["046"] or 0) > (c_old["046"] or 0):
             return "RED", "check046", f"new findings: {sorted(extra046)}"
         return "intended", "+".join(tags), ""
+
+    def order_only(self, kind, old, new):
+        """Same keys and values, other key order (JSON/YAML; see the docstring)."""
+        if old is None or new is None or old == new or kind not in ("json", "yaml", "xml"):
+            return False
+        try:
+            if kind == "xml":       # Android: every resource by its name, items by quantity/index
+                import xml.etree.ElementTree as ET
+
+                def res(data):
+                    out = {}
+                    for el in ET.fromstring(data):
+                        kids = [(c.get("quantity"), c.text) for c in el]
+                        out[(el.tag, el.get("name"))] = (
+                            el.text if el.tag == "string" else
+                            sorted(kids, key=str) if el.tag == "plurals" else kids)
+                    return out
+                return res(old) == res(new) and sorted(old.splitlines()) == sorted(new.splitlines())
+            if kind == "json":      # dicts compare without order; lists, nesting and values exact
+                return json.loads(old.decode("utf-8")) == json.loads(new.decode("utf-8"))
+            return self.flat(kind, old) == self.flat(kind, new) and \
+                sorted(x.rstrip(b",") for x in old.splitlines()) == \
+                sorted(x.rstrip(b",") for x in new.splitlines())
+        except Exception:       # noqa: BLE001
+            return False
 
     def row(self, log, kind, where, verdict, tag="", detail=""):
         self.rows.append((kind, where, verdict, tag, detail))
@@ -591,11 +621,13 @@ class Gate:
                 t = self.target(fmt, lang)
                 old, new = b_files.get(t), files.get(t)
                 if pair == "on":
-                    v = ("same" if old == new and all(
+                    order = self.order_only(FORMATS[fmt][1], old, new)
+                    v = ("same" if (old == new or order) and all(
                         self.findings(chk[x].get(lang)) == self.findings(b_chk[x].get(lang)) and
                         (chk[x].get(lang) or {}).get("code") == (b_chk[x].get(lang) or {}).get("code")
                         for x in ("046", "new")) else "RED")
-                    self.row(log, "cell", f"{label} {lang}", v, "" if v == "same" else "old-client",
+                    self.row(log, "cell", f"{label} {lang}", v,
+                             ("order" if order else "") if v == "same" else "old-client",
                              "" if v == "same" else _diff(old, new))
                 else:
                     v, tag, detail = self.classify(fmt, lang, old, new, b_chk, chk)
@@ -706,8 +738,13 @@ def main():
     ap.add_argument("--batch-size", type=int, default=3)
     ap.add_argument("--skip-full", action="store_true", help="only the --only-new cells")
     ap.add_argument("--skip-refused", action="store_true")
+    ap.add_argument("--langs", default="", help="a subset of the languages (a long mode in parts)")
     a = ap.parse_args()
     PORTS.update((name, a.port_base + i) for i, name in enumerate(PORT_NAMES))
+    if a.langs:
+        global LANG_RUNS
+        LANGS[:] = [l for l in LANGS if l in a.langs.split(",")]
+        LANG_RUNS = (LANGS[:5], LANGS[5:]) if len(LANGS) > 5 else (LANGS,)
     g = Gate(a)
     log = open(a.out, "w", encoding="utf-8")
     t0 = time.time()
@@ -751,6 +788,10 @@ def main():
     say(log, f"# intended by tag: {json.dumps(by_tag, sort_keys=True)}")
     say(log, f"# old client -> new server: {len(old)} comparisons, "
              f"{sum(1 for r in old if r[2] == 'RED')} differences")
+    order = [r for r in g.rows if r[2] == "same" and r[3] == "order"]
+    say(log, f"# same keys and values in another key order (batch completion order, production too): "
+             f"{len(order)} ({sum(1 for r in order if 'on~' in r[1])} old client, "
+             f"{sum(1 for r in order if 'nn~' in r[1])} new)")
     proofs = [r for r in g.rows if r[0] == "proof"]
     say(log, f"TOTAL {len(cells)} cells + {len(runs)} runs + {len(proofs)} failure proofs, "
              f"{len(intended)} intended, {len(red)} unintended ({time.time() - t0:.0f}s)")

@@ -1,0 +1,30 @@
+# production (cli d5535f0 -> server 94114a89) twice on the same i18next en.json, servers BATCH_SIZE=3 (several batches per language), stub answers identical: the JSON key order follows batch completion order
+# run 1: gate b3-normal normal/i18next/op, run 2: gate b3-dropzero dropzero/i18next/op (dropzero changes only ICU =0 arms; this source has none)
+de: bytes differ; same keys and values: True ; same order: False
+pl: bytes differ; same keys and values: True ; same order: False
+ru: bytes differ; same keys and values: True ; same order: False
+ar: bytes same
+lv: bytes same
+he: bytes differ; same keys and values: True ; same order: False
+ja: bytes differ; same keys and values: True ; same order: False
+zh: bytes differ; same keys and values: True ; same order: False
+ko: bytes differ; same keys and values: True ; same order: False
+
+## pl run 1 vs run 2 (diff)
+1a2,7
+>   "cart_other": "{{count}} smetiy niy ruoyy tracy",
+>   "msg_one": "enoy egassemy morfy {{name}}",
+>   "msg_other": "{{count}} segassemy morfy {{name}}",
+>   "title": "xobniy",
+>   "cart_zero": "ruoyy tracy siy ytpmey",
+>   "cart_one": "{{count}} metiy niy ruoyy tracy",
+13,19c19
+<   "place_ordinal_other": "{{count}}hty ecalpy",
+<   "title": "xobniy",
+<   "cart_zero": "ruoyy tracy siy ytpmey",
+<   "cart_one": "{{count}} metiy niy ruoyy tracy",
+<   "cart_other": "{{count}} smetiy niy ruoyy tracy",
+<   "msg_one": "enoy egassemy morfy {{name}}",
+<   "msg_other": "{{count}} segassemy morfy {{name}}"
+---
+>   "place_ordinal_other": "{{count}}hty ecalpy"

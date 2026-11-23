@@ -1,0 +1,140 @@
+# diff_gate 2026-11-21 22:41; langs ['de', 'pl', 'ru', 'ar', 'lv', 'he', 'ja', 'zh', 'ko'] (+cy refused); modes drop:zero; formats i18next,nested,rails,po-printf,po-python,po-brace,android,fluent,icu-json; servers BATCH_SIZE=3, MAX_RETRIES=3, breaker 3 failures / 2 s
+# intended differences (anything else is red):
+#   cldr-forms: a JSON/YAML plural set gets the forms its target language needs that the source lacks (pl/ru few+many, ar zero..many, lv zero, he two): new keys beside the set, the set's own forms written from the one folded answer. Guard: only keys of plural sets differ, no key is lost, check 0.2.46 and 0.2.47 report nothing the 0.2.46 file did not have
+#   po-slots: a .po plural entry laid out slot by slot in the target's Plural-Forms order (pl msgstr[2] is the many form; ja/zh/ko one slot = the plural form where a lone %d lets check take it). Guard: header and every non-plural entry byte-identical, check 0.2.47 and check 0.2.46 report nothing new (round 6: no po-single-slot-046 - Arabic/Hebrew with a count go as 0.2.46), and the content guard
+#   content guard (round 6, on cldr-forms and po-slots): no plural key or slot that 0.2.46 translated is English (equal to a source form) in the new file, and each holds its own category's text: a few/many/two/zero form carries the stub's word for it, a one/other form carries none (a form standing in for another is caught)
+#   onlynew-complete: --only-new by this CLI on a target 0.2.46 wrote: a set that lacks a form its language needs is sent once, whole, and charged; written with every form (cldr-forms guard on the file). The next run must charge nothing
+# pids 20604 300 21584 23920 24736 8600
+# server nn (3d9e405a) up, plural_forms='cldr'
+# server on (3d9e405a) up, plural_forms='cldr'
+# server op (94114a89) up, plural_forms=None
+# cli new = C:\Users\Inzagi\projects\kaeris\cli\.claude\worktrees\plural-translate-1121 (e4593b6)
+# cli 046 = C:\Users\Inzagi\AppData\Local\Temp\claude\a43205edf0b1eb40\bcf98201-852d-48e8-8c7a-f1e11d69e1d7\scratchpad\cli046 (d5535f0)
+## mode drop:zero
+  [RED] cell drop:zero     i18next   on~op de <old-client>: -  "in_other": "{{count}} smetiy niy {{folder}}", -  "place_ordinal_one": "{{count}}tsy ecalpy" +  "place_ordinal_one": "{{count}}tsy ecalpy", +  "in_other": "{{count}} smetiy niy {{folder}}"
+  [RED] cell drop:zero     i18next   on~op pl <old-client>: -  "cart_one": "{{count}} metiy niy ruoyy tracy", -  "place_ordinal_other": "{{count}}hty ecalpy" +  "place_ordinal_other": "{{count}}hty ecalpy", +  "cart_one": "{{count}} metiy niy ruoyy tracy"
+  [RED] cell drop:zero     i18next   on~op ru <old-client>
+  [RED] cell drop:zero     i18next   on~op he <old-client>: -  "place_ordinal_other": "{{count}}רח עלאגה", -  "in_other": "{{count}} טרהמק טנ {{folder}}" +  "in_other": "{{count}} טרהמק טנ {{folder}}", +  "place_ordinal_other": "{{count}}רח עלאגה"
+  [RED] cell drop:zero     i18next   on~op ja <old-client>
+  [RED] cell drop:zero     i18next   on~op zh <old-client>
+  [RED] cell drop:zero     i18next   on~op ko <old-client>: -  "place_ordinal_one": "{{count}}머버 너타가다마", -  "place_ordinal_other": "{{count}}버아 너타가다마" +  "place_ordinal_other": "{{count}}버아 너타가다마", +  "place_ordinal_one": "{{count}}머버 너타가다마"
+  [intended] cell drop:zero     i18next   nn~op de <cldr-forms>
+  [intended] cell drop:zero     i18next   nn~op pl <cldr-forms>
+  [intended] cell drop:zero     i18next   nn~op ru <cldr-forms>
+  [intended] cell drop:zero     i18next   nn~op ar <cldr-forms>
+  [intended] cell drop:zero     i18next   nn~op he <cldr-forms>
+  [intended] cell drop:zero     i18next   nn~op zh <cldr-forms>
+  [intended] cell drop:zero     i18next   nn~op ko <cldr-forms>
+  [RED] cell drop:zero     i18next/on1   on~op de <old-client>: -  "place_ordinal_other": "{{count}}hty ecalpy", -  "msg_other": "{{count}} segassemy morfy {{name}}" +  "msg_other": "{{count}} segassemy morfy {{name}}", +  "place_ordinal_other": "{{count}}hty ecalpy"
+  [RED] cell drop:zero     i18next/on1   on~op pl <old-client>: -  "msg_other": "{{count}} segassemy morfy {{name}}", -  "place_ordinal_one": "{{count}}tsy ecalpy" +  "place_ordinal_one": "{{count}}tsy ecalpy", +  "msg_other": "{{count}} segassemy morfy {{name}}"
+  [RED] cell drop:zero     i18next/on1   on~op ru <old-client>: -  "place_ordinal_one": "{{count}}ту плавд", -  "place_ordinal_other": "{{count}}уз плавд" +  "place_ordinal_other": "{{count}}уз плавд", +  "place_ordinal_one": "{{count}}ту плавд"
+  [RED] cell drop:zero     i18next/on1   on~op ar <old-client>: -  "place_ordinal_one": "{{count}}غف طساتج", -  "place_ordinal_other": "{{count}}فد طساتج" +  "place_ordinal_other": "{{count}}فد طساتج", +  "place_ordinal_one": "{{count}}غف طساتج"
+  [RED] cell drop:zero     i18next/on1   on~op lv <old-client>: -  "msg_other": "{{count}} segassemy morfy {{name}}", -  "place_ordinal_one": "{{count}}tsy ecalpy" +  "place_ordinal_one": "{{count}}tsy ecalpy", +  "msg_other": "{{count}} segassemy morfy {{name}}"
+  [RED] cell drop:zero     i18next/on1   on~op he <old-client>: -  "cart_one": "{{count}} טרהמ טנ גסשצ גאצר", -  "msg_other": "{{count}} מהקקאזהק וצסמ {{name}}" +  "msg_other": "{{count}} מהקקאזהק וצסמ {{name}}", +  "cart_one": "{{count}} טרהמ טנ גסשצ גאצר"
+  [RED] cell drop:zero     i18next/on1   on~op ja <old-client>
+  [RED] cell drop:zero     i18next/on1   on~op zh <old-client>: -  "post_one": "{{count}} 国上说们 有来 #我了来了到的中", -  "place_ordinal_one": "{{count}}说们 国中的是了" +  "place_ordinal_one": "{{count}}说们 国中的是了", +  "post_one": "{{count}} 国上说们 有来 #我了来了到的中"
+  [RED] cell drop:zero     i18next/on1   on~op ko <old-client>: -  "place_ordinal_one": "{{count}}머버 너타가다마", -  "post_one": "{{count}} 너거머버 자하 #사마하마러가타" +  "post_one": "{{count}} 너거머버 자하 #사마하마러가타", +  "place_ordinal_one": "{{count}}머버 너타가다마"
+  [intended] cell drop:zero     i18next/on1   nn~op de <cldr-forms>
+  [intended] cell drop:zero     i18next/on1   nn~op pl <cldr-forms>
+  [intended] cell drop:zero     i18next/on1   nn~op ru <cldr-forms>
+  [intended] cell drop:zero     i18next/on1   nn~op ar <cldr-forms>
+  [intended] cell drop:zero     i18next/on1   nn~op lv <cldr-forms>
+  [intended] cell drop:zero     i18next/on1   nn~op he <cldr-forms>
+  [intended] cell drop:zero     i18next/on1   nn~op ja <cldr-forms>
+  [intended] cell drop:zero     i18next/on1   nn~op zh <cldr-forms>
+  [intended] cell drop:zero     i18next/on1   nn~op ko <cldr-forms>
+  [intended] run drop:zero     i18next/up1   nn~op <onlynew-complete>: exit 0 vs 0, charged 1242 vs 0
+  [intended] cell drop:zero     i18next/up1   nn~op pl <cldr-forms>
+  [intended] cell drop:zero     i18next/up1   nn~op ru <cldr-forms>
+  [intended] cell drop:zero     i18next/up1   nn~op ar <cldr-forms>
+  [intended] cell drop:zero     i18next/up1   nn~op he <cldr-forms>
+  [RED] cell drop:zero     nested    on~op de <old-client>
+  [RED] cell drop:zero     nested    on~op pl <old-client>
+  [RED] cell drop:zero     nested    on~op ar <old-client>
+  [RED] cell drop:zero     nested    on~op lv <old-client>: -      "one": "{{count, number}} elify", -      "other": "{{count, number}} selify" +      "other": "{{count, number}} selify", +      "one": "{{count, number}} elify"
+  [RED] cell drop:zero     nested    on~op he <old-client>
+  [RED] cell drop:zero     nested    on~op ja <old-client>: -      "one": "{{count, number}} カケシオ", -      "other": "{{count, number}} カケシオテ" -      "other": "{{count}} イソエオテ", -      "one": "{{count}} イソエ" -    "title": "ケセイソエ" +    "title": "ケセイソエ", +      "one": "{{count}} イソエ", +      "other": "{{count}} イソエオテ" +      "other": "{{count, number}} カケシオテ", +      "one": "{{count, number}} カケシオ" +    }
+  [intended] cell drop:zero     nested    nn~op de <cldr-forms>
+  [intended] cell drop:zero     nested    nn~op pl <cldr-forms>
+  [intended] cell drop:zero     nested    nn~op ru <cldr-forms>
+  [intended] cell drop:zero     nested    nn~op ar <cldr-forms>
+  [intended] cell drop:zero     nested    nn~op he <cldr-forms>
+  [intended] cell drop:zero     nested    nn~op ja <cldr-forms>
+  [intended] cell drop:zero     nested    nn~op ko <cldr-forms>
+  [RED] cell drop:zero     nested/on1    on~op de <old-client>: -      "other": "{{count}} sexoby", -      "one": "{{count}} xoby" -    "title": "xobniy" +    "title": "xobniy", +      "one": "{{count}} xoby", +      "other": "{{count}} sexoby" +    }
+  [RED] cell drop:zero     nested/on1    on~op pl <old-client>: -      "one": "{{count, number}} elify", -      "other": "{{count, number}} selify" +      "other": "{{count, number}} selify", +      "one": "{{count, number}} elify"
+  [RED] cell drop:zero     nested/on1    on~op ru <old-client>: -      "other": "{{count, number}} еилдт", -      "one": "{{count, number}} еилд" +      "one": "{{count, number}} еилд", +      "other": "{{count, number}} еилдт"
+  [RED] cell drop:zero     nested/on1    on~op ar <old-client>: -      "other": "{{count, number}} حذسجغ", -      "one": "{{count, number}} حذسج" +      "one": "{{count, number}} حذسج", +      "other": "{{count, number}} حذسجغ"
+  [RED] cell drop:zero     nested/on1    on~op lv <old-client>: -      "one": "{{count, number}} elify", -      "other": "{{count, number}} selify" +      "other": "{{count, number}} selify", +      "one": "{{count, number}} elify"
+  [RED] cell drop:zero     nested/on1    on~op he <old-client>: -    "title": "טנבסב", -      "one": "{{count}} בסב", -      "other": "{{count}} בסבהק" -      "one": "{{count, number}} וטלה", -      "other": "{{count, number}} וטלהק" -    } +      "other": "{{count}} בסבהק", +      "one": "{{count}} בסב" +      "other": "{{count, number}} וטלהק", +      "one": "{{count, number}} וטלה" +    "title": "טנבסב"
+  [RED] cell drop:zero     nested/on1    on~op ja <old-client>
+  [RED] cell drop:zero     nested/on1    on~op zh <old-client>: -      "one": "{{count, number}} 人有中了", -      "other": "{{count, number}} 人有中了说" +      "other": "{{count, number}} 人有中了说", +      "one": "{{count, number}} 人有中了"
+  [RED] cell drop:zero     nested/on1    on~op ko <old-client>: -      "one": "{{count, number}} 바자타마", -      "other": "{{count, number}} 바자타마머" -      "other": "{{count}} 나거처마머", -      "one": "{{count}} 나거처" -    "title": "자하나거처" +    "title": "자하나거처", +      "one": "{{count}} 나거처", +      "other": "{{count}} 나거처마머" +      "other": "{{count, number}} 바자타마머", +      "one": "{{count, number}} 바자타마" +    }
+  [intended] cell drop:zero     nested/on1    nn~op de <cldr-forms>
+  [intended] cell drop:zero     nested/on1    nn~op pl <cldr-forms>
+  [intended] cell drop:zero     nested/on1    nn~op ru <cldr-forms>
+  [intended] cell drop:zero     nested/on1    nn~op ar <cldr-forms>
+  [intended] cell drop:zero     nested/on1    nn~op he <cldr-forms>
+  [intended] cell drop:zero     nested/on1    nn~op zh <cldr-forms>
+  [intended] cell drop:zero     nested/on1    nn~op ko <cldr-forms>
+  [intended] run drop:zero     nested/up1    nn~op <onlynew-complete>: exit 0 vs 0, charged 670 vs 0
+  [intended] cell drop:zero     nested/up1    nn~op pl <cldr-forms>
+  [intended] cell drop:zero     nested/up1    nn~op ru <cldr-forms>
+  [intended] cell drop:zero     nested/up1    nn~op ar <cldr-forms>
+  [intended] cell drop:zero     nested/up1    nn~op he <cldr-forms>
+  [RED] cell drop:zero     rails     on~op de <old-client>
+  [RED] cell drop:zero     rails     on~op pl <old-client>
+  [RED] cell drop:zero     rails     on~op ar <old-client>
+  [RED] cell drop:zero     rails     on~op he <old-client>
+  [RED] cell drop:zero     rails     on~op ja <old-client>
+  [intended] cell drop:zero     rails     nn~op de <cldr-forms>
+  [intended] cell drop:zero     rails     nn~op pl <cldr-forms>
+  [intended] cell drop:zero     rails     nn~op ru <cldr-forms>
+  [intended] cell drop:zero     rails     nn~op ar <cldr-forms>
+  [intended] cell drop:zero     rails     nn~op he <cldr-forms>
+  [intended] cell drop:zero     rails     nn~op ja <cldr-forms>
+  [intended] cell drop:zero     po-printf nn~op pl <po-slots>
+  [intended] cell drop:zero     po-printf nn~op ru <po-slots>
+  [intended] cell drop:zero     po-printf nn~op ja <po-slots>
+  [intended] cell drop:zero     po-printf nn~op zh <po-slots>
+  [intended] cell drop:zero     po-printf nn~op ko <po-slots>
+  [intended] cell drop:zero     po-python nn~op pl <po-slots>
+  [intended] cell drop:zero     po-python nn~op ru <po-slots>
+  [intended] cell drop:zero     po-python nn~op ja <po-slots>
+  [intended] cell drop:zero     po-python nn~op zh <po-slots>
+  [intended] cell drop:zero     po-python nn~op ko <po-slots>
+  [intended] cell drop:zero     po-brace  nn~op pl <po-slots>
+  [intended] cell drop:zero     po-brace  nn~op ru <po-slots>
+  [intended] cell drop:zero     po-brace  nn~op ja <po-slots>
+  [intended] cell drop:zero     po-brace  nn~op zh <po-slots>
+  [intended] cell drop:zero     po-brace  nn~op ko <po-slots>
+  [RED] cell drop:zero     android   on~op pl <old-client>
+  [RED] cell drop:zero     android   on~op ar <old-client>
+  [RED] cell drop:zero     android   on~op he <old-client>
+  [RED] cell drop:zero     android   on~op ja <old-client>
+  [RED] cell drop:zero     android   on~op zh <old-client>
+  [RED] cell drop:zero     android   nn~op de <bytes>: this format has no intended difference | 
+  [RED] cell drop:zero     android   nn~op pl <bytes>: this format has no intended difference | 
+  [RED] cell drop:zero     android   nn~op ru <bytes>: this format has no intended difference | 
+  [RED] cell drop:zero     android   nn~op ar <bytes>: this format has no intended difference | 
+  [RED] cell drop:zero     android   nn~op he <bytes>: this format has no intended difference | 
+  [RED] cell drop:zero     android   nn~op ko <bytes>: this format has no intended difference | 
+  [RED] cell drop:zero     icu-json  on~op de <old-client>: -  "msg": "{count, plural, =0 {ony segassemy} one {enoy egassemy morfy {name}} other {# segassemy morfy {name}}}", -  "items": "{n, plural, one {{n} metiy} other {{n} smetiy}}" +  "items": "{n, plural, one {{n} metiy} other {{n} smetiy}}", +  "msg": "{count, plural, =0 {ony segassemy} one {enoy egassemy morfy {name}} other {# segassemy morfy {name}}}"
+  [RED] cell drop:zero     icu-json  on~op pl <old-client>: -  "items": "{n, plural, one {{n} metiy} few {{n} smetiy fe} many {{n} smetiy ma} other {{n} smetiy}}", -  "msg": "{count, plural, =0 {ony segassemy} one {enoy egassemy morfy {name}} few {# segassemy morfy {name} fe} many {# segassemy morfy {name} ma} other {# segassemy morfy {name}}}" +  "msg": "{count, plural, =0 {ony segassemy} one {enoy egassemy morfy {name}} few {# segassemy morfy {name} fe} many {# segassemy mo
+  [RED] cell drop:zero     icu-json  on~op ru <old-client>: -  "items": "{n, plural, one {{n} иудм} few {{n} иудмт fe} many {{n} иудмт ma} other {{n} иудмт}}", -  "msg": "{count, plural, =0 {но мдттаждт} one {онд мдттажд есом {name}} few {# мдттаждт есом {name} fe} many {# мдттаждт есом {name} ma} other {# мдттаждт есом {name}}}" +  "msg": "{count, plural, =0 {но мдттаждт} one {онд мдттажд есом {name}} few {# мдттаждт есом {name} fe} many {# мдттаждт есом {name} ma} other {# 
+  [RED] cell drop:zero     icu-json  on~op ar <old-client>: -  "msg": "{count, plural, =0 {صض شجغغاخجغ} one {ضصج شجغغاخج حعضش {name}} two {# شجغغاخجغ حعضش {name} tw} few {# شجغغاخجغ حعضش {name} fe} many {# شجغغاخجغ حعضش {name} ma} other {# شجغغاخجغ حعضش {name}}}", -  "items": "{n, plural, one {{n} ذفجش} two {{n} ذفجشغ tw} few {{n} ذفجشغ fe} many {{n} ذفجشغ ma} other {{n} ذفجشغ}}" +  "items": "{n, plural, one {{n} ذفجش} two {{n} ذفجشغ tw} few {{n} ذفجشغ fe} many {{n} ذفجشغ ma}
+  [RED] cell drop:zero     icu-json  on~op ja <old-client>: -  "msg": "{count, plural, =0 {セソ スオテテアキオテ} other {# スオテテアキオテ カツソス {name}}}", -  "items": "{n, plural, other {{n} ケトオステ}}" +  "items": "{n, plural, other {{n} ケトオステ}}", +  "msg": "{count, plural, =0 {セソ スオテテアキオテ} other {# スオテテアキオテ カツソス {name}}}"
+  [RED] cell drop:zero     icu-json  on~op ko <old-client>: -  "items": "{n, plural, other {{n} 자버마파머}}", -  "msg": "{count, plural, =0 {하거 파마머머가사마머} other {# 파마머머가사마머 바러거파 {name}}}" +  "msg": "{count, plural, =0 {하거 파마머머가사마머} other {# 파마머머가사마머 바러거파 {name}}}", +  "items": "{n, plural, other {{n} 자버마파머}}"
+  [RED] cell drop:zero     icu-json  nn~op ru <bytes>: this format has no intended difference | -  "items": "{n, plural, one {{n} иудм} few {{n} иудмт fe} many {{n} иудмт ma} other {{n} иудмт}}", -  "msg": "{count, plural, =0 {но мдттаждт} one {онд мдттажд есом {name}} few {# мдттаждт есом {name} fe} many {# мдттаждт есом {name} ma} other {# мдттаждт есом {name}}}" +  "msg": "{count, plural, =0 {но мдттаждт} one {онд мдттажд есом {name}} few {# мдттаждт есом {name} fe} many {# мдттаждт есом {name} ma} other {# 
+  [RED] cell drop:zero     icu-json  nn~op he <bytes>: this format has no intended difference | -  "items": "{n, plural, one {{n} טרהמ} two {{n} טרהמק tw} other {{n} טרהמק}}", -  "msg": "{count, plural, =0 {נס מהקקאזהק} one {סנה מהקקאזה וצסמ {name}} two {# מהקקאזהק וצסמ {name} tw} other {# מהקקאזהק וצסמ {name}}}" +  "msg": "{count, plural, =0 {נס מהקקאזהק} one {סנה מהקקאזה וצסמ {name}} two {# מהקקאזהק וצסמ {name} tw} other {# מהקקאזהק וצסמ {name}}}", +  "items": "{n, plural, one {{n} טרהמ} two {{n} טרהמק tw} ot
+  [RED] cell drop:zero     icu-json  nn~op ja <bytes>: this format has no intended difference | -  "msg": "{count, plural, =0 {セソ スオテテアキオテ} other {# スオテテアキオテ カツソス {name}}}", -  "items": "{n, plural, other {{n} ケトオステ}}" +  "items": "{n, plural, other {{n} ケトオステ}}", +  "msg": "{count, plural, =0 {セソ スオテテアキオテ} other {# スオテテアキオテ カツソス {name}}}"
+  [RED] cell drop:zero     icu-json  nn~op ko <bytes>: this format has no intended difference | -  "items": "{n, plural, other {{n} 자버마파머}}", -  "msg": "{count, plural, =0 {하거 파마머머가사마머} other {# 파마머머가사마머 바러거파 {name}}}" +  "msg": "{count, plural, =0 {하거 파마머머가사마머} other {# 파마머머가사마머 바러거파 {name}}}", +  "items": "{n, plural, other {{n} 자버마파머}}"
+  [RED] cell drop:zero     icu-json/on1  on~op de <old-client>: -  "msg": "{count, plural, =0 {ony segassemy} one {enoy egassemy morfy {name}} other {# segassemy morfy {name}}}", -  "items": "{n, plural, one {{n} metiy} other {{n} smetiy}}" +  "items": "{n, plural, one {{n} metiy} other {{n} smetiy}}", +  "msg": "{count, plural, =0 {ony segassemy} one {enoy egassemy morfy {name}} other {# segassemy morfy {name}}}"
+  [RED] cell drop:zero     icu-json/on1  on~op he <old-client>: -  "items": "{n, plural, one {{n} טרהמ} two {{n} טרהמק tw} other {{n} טרהמק}}", -  "msg": "{count, plural, =0 {נס מהקקאזהק} one {סנה מהקקאזה וצסמ {name}} two {# מהקקאזהק וצסמ {name} tw} other {# מהקקאזהק וצסמ {name}}}" +  "msg": "{count, plural, =0 {נס מהקקאזהק} one {סנה מהקקאזה וצסמ {name}} two {# מהקקאזהק וצסמ {name} tw} other {# מהקקאזהק וצסמ {name}}}", +  "items": "{n, plural, one {{n} טרהמ} two {{n} טרהמק tw} ot
+  [RED] cell drop:zero     icu-json/on1  nn~op ru <bytes>: this format has no intended difference | -  "msg": "{count, plural, =0 {но мдттаждт} one {онд мдттажд есом {name}} few {# мдттаждт есом {name} fe} many {# мдттаждт есом {name} ma} other {# мдттаждт есом {name}}}", -  "items": "{n, plural, one {{n} иудм} few {{n} иудмт fe} many {{n} иудмт ma} other {{n} иудмт}}" +  "items": "{n, plural, one {{n} иудм} few {{n} иудмт fe} many {{n} иудмт ma} other {{n} иудмт}}", +  "msg": "{count, plural, =0 {но мдттаждт} one 
+  [RED] cell drop:zero     icu-json/on1  nn~op ar <bytes>: this format has no intended difference | -  "msg": "{count, plural, =0 {صض شجغغاخجغ} one {ضصج شجغغاخج حعضش {name}} two {# شجغغاخجغ حعضش {name} tw} few {# شجغغاخجغ حعضش {name} fe} many {# شجغغاخجغ حعضش {name} ma} other {# شجغغاخجغ حعضش {name}}}", -  "items": "{n, plural, one {{n} ذفجش} two {{n} ذفجشغ tw} few {{n} ذفجشغ fe} many {{n} ذفجشغ ma} other {{n} ذفجشغ}}" +  "items": "{n, plural, one {{n} ذفجش} two {{n} ذفجشغ tw} few {{n} ذفجشغ fe} many {{n} ذفجشغ ma}
+# stopped pids 20604 300 21584 23920 24736 8600: rc [1, 1, 1, 1, 1, 1]
+
+# intended by tag: {"cldr-forms": 44, "onlynew-complete": 2, "po-slots": 15}
+# old client -> new server: 120 comparisons, 49 differences
+TOTAL 243 cells + 39 runs + 0 failure proofs, 61 intended, 61 unintended (334s)
