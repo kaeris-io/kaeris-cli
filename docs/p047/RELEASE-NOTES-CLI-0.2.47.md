@@ -81,10 +81,14 @@ does not add them translates the file as it did for 0.2.46.
   or Japanese the edited key goes alone, as in 0.2.46.
 - A full run (`--no-only-new`) pays for those sets every time. The project memory holds the
   source's forms, so a Polish set is never complete from memory.
-- A full run makes the requests 0.2.46 makes and is charged the same: the plurals ride in the
-  requests of their own keys. When the provider fails (HTTP 500, retries, a provider outage),
-  the files, the exit code and the charge are those of 0.2.46 in the same failure.
-- The GitHub Action installs `kaeris>=0.2.12`, so it picks up 0.2.47 on its next run with no
+- Without project memory (`--no-tm`, or a first run) a full run makes the requests 0.2.46
+  makes and is charged the same: the plurals ride in the requests of their own keys. With
+  project memory, a plural whose own keys all come from memory has no request of theirs to ride
+  in, so it goes in one extra request of plurals only at the end. That request failing never
+  fails the language: each such plural falls back to its keys.
+- When the provider fails (HTTP 500, retries, a provider outage), the files, the exit code and
+  the charge are those of 0.2.46 in the same failure.
+- The GitHub Action (v2) installs `kaeris>=0.2.39`, so it picks up 0.2.47 on its next run with no
   change on your side. Its first run in these languages will cost more than usual.
 
 ## `--only-new`
@@ -192,12 +196,13 @@ How it was checked, and what the server changed besides:
   `docs/p047/r6/check035-046-047-on-fresh-files.txt` (no fresh 0.2.47 file worse than
   0.2.46's for check 0.2.35, 0.2.46 or 0.2.47).
 
-Open before release: the server's full pytest (i18n_tool
-`docs/p047/r6/full-pytest-compare-94114a89-vs-branch.txt`) has one new failure that is not the
+Closed before release: the server's full pytest (i18n_tool
+`docs/p047/r6/full-pytest-compare-94114a89-vs-branch.txt`) had one new failure that was not the
 environment:
-- the quarantine guard `test_every_multi_key_channel_asks_the_helper[translate_file]` reads the
-  code and wants `_model_batches` called by name;
-- round 6 counts the calls through `_lang_batches`, which calls it on every path;
-- the probe in that file finds 0 calls that mix a quarantined key with a clean one.
-
-A one-line change to the guard or to the count is needed.
+- the quarantine guard `test_every_multi_key_channel_asks_the_helper[translate_file]` read the
+  code and wanted `_model_batches` called by name, while round 6 counts the calls through
+  `_lang_batches`, which calls it on every path;
+- i18n_tool 55cfbfbf: the guard accepts `_lang_batches` as the one named wrapper, only while it
+  slices through `_model_batches` itself. A canary where translate_file goes through a plain
+  split fails it. The guard is green, and the probe finds 0 calls that mix a quarantined key with
+  a clean one.
