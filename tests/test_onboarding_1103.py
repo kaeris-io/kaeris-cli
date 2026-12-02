@@ -102,6 +102,9 @@ class TestVerifyIsFound:
 class TestNextStep:
 
     def test_check_with_missing_keys_names_the_command(self, tmp_path, monkeypatch, capsys):
+        # The hint is for a person at a terminal and stays quiet under CI=true, which every
+        # GitHub Actions job sets. This test is about the person, so it must not inherit it.
+        monkeypatch.delenv("CI", raising=False)
         monkeypatch.chdir(tmp_path)
         (tmp_path / "en.json").write_text('{"a": "Hello", "b": "Bye"}', encoding="utf-8")
         (tmp_path / "de.json").write_text('{"a": "Hallo"}', encoding="utf-8")

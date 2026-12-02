@@ -43,6 +43,12 @@ concurrency:
   group: publish-${{ github.ref }}
   cancel-in-progress: false
 
+# An explicit `shell: bash` makes GitHub run every step with `-eo pipefail`; the implicit
+# default is `bash -e` only, where `pytest | tee log` reports success even when tests fail.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   build:
     runs-on: ubuntu-latest
