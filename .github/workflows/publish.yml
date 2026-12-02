@@ -1,0 +1,300 @@
+# Release of `kaeris` to PyPI and of `kaeris` to npm, from a version tag, with no stored tokens.
+#
+# Both registries trust this exact file through OpenID Connect ("trusted publishing"): GitHub
+# mints a short-lived identity token for the job, the registry checks that it was issued to
+# kaeris-io/kaeris-cli, workflow publish.yml, environment pypi / npm, and only then accepts
+# the upload. There is no API token to leak, rotate or forget on a laptop. The registry-side
+# settings and the release steps are in docs/TRUSTED-PUBLISHING.md.
+#
+# What runs when:
+#   tag v*            build -> pypi -> npm      a release
+#   push to a branch  build only                only when this file changed: a dry run of
+#                                               the release that publishes nothing
+#   manual, dry-run   build only
+#   manual, testpypi  build -> testpypi         a rehearsal on test.pypi.org under a
+#                                               X.Y.Z.devN version
+#
+# The build is one job and the uploads are others, so the files that get published are the
+# exact files that were tested, and a failure anywhere before an upload publishes nothing.
+name: publish
+
+on:
+  push:
+    tags: ['v*']
+    # Path filters are not evaluated for tags, so a tag always runs. A branch runs only when
+    # this file itself changed — that is the dry run of a change to the release process.
+    branches: ['**']
+    paths: ['.github/workflows/publish.yml']
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'dry-run builds and checks only; testpypi also uploads a .devN build to test.pypi.org'
+        type: choice
+        options: [dry-run, testpypi]
+        default: dry-run
+
+# Nothing by default. Each job asks for what it needs, and only the upload jobs may request
+# an identity token.
+permissions: {}
+
+# Two releases must never interleave, and a release that has started must finish: cancelling
+# it half-way could leave PyPI on the new version and npm on the old one.
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The job never pushes; a token left in .git/config is only something to steal.
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          # No dependency cache in a release pipeline: there is nothing to cache (the package
+          # has no dependencies), and a cache is one more input an attacker could poison.
+          package-manager-cache: false
+
+      # The version lives in three files. A release where they disagree ships a wheel that
+      # reports one version and an npm package that reports another, and neither registry
+      # lets the same version be uploaded twice to fix it. On a tag they must also equal the
+      # tag, so "v0.2.48" can never publish 0.2.47.
+      - name: Versions agree (and match the tag)
+        run: |
+          python - <<'PY'
+          import json, os, re, sys, tomllib
+
+          with open("pyproject.toml", "rb") as f:
+              pyproject = tomllib.load(f)["project"]["version"]
+          with open("kaeris/__init__.py", encoding="utf-8") as f:
+              m = re.search(r'^__version__\s*=\s*"([^"]+)"', f.read(), re.M)
+          init = m.group(1) if m else None
+          with open("npm/package.json", encoding="utf-8") as f:
+              npm = json.load(f)["version"]
+
+          found = {"pyproject.toml": pyproject, "kaeris/__init__.py": init,
+                   "npm/package.json": npm}
+          for path, value in found.items():
+              print(f"{path:22} {value}")
+          if len(set(found.values())) != 1:
+              print("::error::the version differs between files; set the same X.Y.Z in all three")
+              sys.exit(1)
+
+          ref = os.environ.get("GITHUB_REF", "")
+          if ref.startswith("refs/tags/v"):
+              tag = ref[len("refs/tags/v"):]
+              if tag != pyproject:
+                  print(f"::error::tag v{tag} does not match the version in the files ({pyproject}); "
+                        "bump the files and tag that commit, or delete the tag")
+                  sys.exit(1)
+              print(f"tag v{tag} matches")
+
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
+              f.write(f"EXPECTED_VERSION={pyproject}\n")
+          PY
+
+      - name: Install the build and test tools
+        run: python -m pip install --upgrade pip build twine pytest pyyaml
+
+      # The same suite as tests.yml, on the commit being released. It runs BEFORE the build on
+      # purpose: test_dist_matches_the_tree inspects dist/ and skips when it is empty, which
+      # is how it is meant to behave in CI.
+      - name: Test suite
+        run: python -m pytest -q
+
+      # A release goes to two registries one after the other. If the version were already
+      # taken on npm, PyPI would get the new release and npm would refuse it: half a release
+      # that cannot be redone under the same number. So on a tag both registries are asked
+      # first, before anything is uploaded.
+      - name: On a tag, the version is still free on PyPI and npm
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/kaeris/$EXPECTED_VERSION/json")
+          echo "PyPI kaeris $EXPECTED_VERSION: HTTP $code"
+          if [ "$code" != 404 ]; then
+            echo "::error::kaeris $EXPECTED_VERSION already exists on PyPI (or PyPI did not answer); bump the version"
+            exit 1
+          fi
+          if npm view "kaeris@$EXPECTED_VERSION" version 2>/dev/null | grep -q .; then
+            echo "::error::kaeris $EXPECTED_VERSION already exists on npm; bump the version"
+            exit 1
+          fi
+          echo "npm kaeris $EXPECTED_VERSION: not published yet"
+
+      # The npm package is a port of `kaeris check`; its tests replay the Python package's
+      # answers. `npm publish --dry-run` packs the tarball exactly as the real upload would
+      # and runs npm's own pre-publish checks — one of which refuses a version that is already
+      # on the registry. On a tag that is caught above; on a branch dry run after a release
+      # the version is normally taken, so the pack is checked with `npm pack --dry-run`.
+      - name: npm tests and a dry-run publish
+        working-directory: npm
+        run: |
+          npm test
+          if npm view "kaeris@$EXPECTED_VERSION" version 2>/dev/null | grep -q .; then
+            echo "::notice::kaeris $EXPECTED_VERSION is already on npm; checking the pack only"
+            npm pack --dry-run
+          else
+            npm publish --dry-run --access public
+          fi
+
+      # TestPyPI, like PyPI, never accepts the same version twice, so a rehearsal that reused
+      # X.Y.Z would work once and then fail forever. X.Y.Z.devN (N = this workflow's run
+      # number) is a fresh, valid PEP 440 version on every rehearsal, sorts below X.Y.Z, and
+      # never reaches the real index: the rewrite happens only in this job's checkout.
+      - name: Rewrite the version for TestPyPI
+        if: github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi'
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          python - <<'PY'
+          import os, re
+
+          base = os.environ["EXPECTED_VERSION"]
+          dev = f"{base}.dev{os.environ['RUN_NUMBER']}"
+          for path, pattern in (("pyproject.toml", r'^version = "[^"]+"'),
+                                ("kaeris/__init__.py", r'^__version__ = "[^"]+"')):
+              with open(path, encoding="utf-8") as f:
+                  text = f.read()
+              new, n = re.subn(pattern, lambda m: m.group(0).split('"')[0] + f'"{dev}"', text,
+                               count=1, flags=re.M)
+              if n != 1:
+                  raise SystemExit(f"::error::no version line found in {path}")
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(new)
+              print(f"{path}: {base} -> {dev}")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
+              f.write(f"EXPECTED_VERSION={dev}\n")
+          PY
+
+      - name: Build the sdist and the wheel
+        run: python -m build
+
+      # --strict also fails on warnings, e.g. a README PyPI would render as plain text.
+      - name: Metadata must be valid for PyPI
+        run: twine check --strict dist/*
+
+      # What users get is the wheel, not the source tree. Install it alone into a fresh venv,
+      # from outside the checkout so nothing is imported from the tree by accident, and make
+      # the installed console script and the installed metadata both report the version
+      # being released. Exactly one wheel and one sdist, both of that version, may be here:
+      # anything else would be uploaded too.
+      - name: The wheel installs into a clean venv and reports the version
+        run: |
+          ls -l dist
+          test "$(ls dist | wc -l)" = 2
+          ls dist/kaeris-"$EXPECTED_VERSION"-py3-none-any.whl dist/kaeris-"$EXPECTED_VERSION".tar.gz
+          python -m venv "$RUNNER_TEMP/clean"
+          # bin/ on the runner; Scripts/ when this step is replayed in Git Bash on Windows.
+          bin="$RUNNER_TEMP/clean/bin"; [ -d "$bin" ] || bin="$RUNNER_TEMP/clean/Scripts"
+          "$bin/python" -m pip install --quiet dist/kaeris-"$EXPECTED_VERSION"-py3-none-any.whl
+          cd "$RUNNER_TEMP"
+          cli=$("$bin/kaeris" --version)
+          meta=$("$bin/python" -c "import importlib.metadata as m; print(m.version('kaeris'))")
+          mod=$("$bin/python" -c "import kaeris; print(kaeris.__version__)")
+          echo "console script: $cli | metadata: $meta | module: $mod"
+          test "$cli" = "kaeris $EXPECTED_VERSION"
+          test "$meta" = "$EXPECTED_VERSION"
+          test "$mod" = "$EXPECTED_VERSION"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  testpypi:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/kaeris/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  pypi:
+    needs: build
+    # event_name as well as the ref: a manual run can also be started on a tag, and that must
+    # stay a dry run.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/kaeris/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+
+      # No username, no password: the action exchanges this job's OIDC token for a
+      # short-lived PyPI upload token and attaches signed attestations by default.
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  # After PyPI, not in parallel with it: if the PyPI upload fails, npm must not end up a
+  # version ahead of PyPI.
+  npm:
+    needs: [build, pypi]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/kaeris
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: npm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      # npm trusted publishing needs npm 11.5.1 or newer (and Node 22.14 or newer). Node 24
+      # ships with a newer npm, but the bundled version is checked rather than assumed.
+      - name: npm is new enough for trusted publishing
+        run: |
+          node --version
+          npm --version
+          if ! node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); process.exit(a>11||(a==11&&(b>5||(b==5&&c>=1)))?0:1)' "$(npm --version)"; then
+            npm install --global npm@11
+            npm --version
+          fi
+
+      # No NODE_AUTH_TOKEN and no secret: npm exchanges this job's OIDC token for a
+      # single-use publish credential. --provenance links the package page to this run.
+      - name: Publish to npm
+        run: npm publish --provenance --access public
