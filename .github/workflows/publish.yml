@@ -14,8 +14,9 @@
 #   manual, testpypi  build -> testpypi         a rehearsal on test.pypi.org under a
 #                                               X.Y.Z.devN version
 #
-# The build is one job and the uploads are others, so the files that get published are the
-# exact files that were tested, and a failure anywhere before an upload publishes nothing.
+# The build is one job and the uploads are others, so a failure anywhere before an upload
+# publishes nothing. PyPI receives the exact dist/ that was built and smoke-tested; npm
+# publishes npm/ from the same commit that the build job tested.
 name: publish
 
 on:
@@ -37,8 +38,10 @@ on:
 # an identity token.
 permissions: {}
 
-# Two releases must never interleave, and a release that has started must finish: cancelling
-# it half-way could leave PyPI on the new version and npm on the old one.
+# Runs for the same ref (the same tag, or the same branch) never overlap, and a release that
+# has started must finish: cancelling it half-way could leave PyPI on the new version and npm
+# on the old one. Different tags are different refs and are not serialised; a shared group is
+# not used because GitHub drops a pending run when a newer one joins the group.
 concurrency:
   group: publish-${{ github.ref }}
   cancel-in-progress: false
@@ -132,8 +135,17 @@ jobs:
             echo "::error::kaeris $EXPECTED_VERSION already exists on PyPI (or PyPI did not answer); bump the version"
             exit 1
           fi
-          if npm view "kaeris@$EXPECTED_VERSION" version 2>/dev/null | grep -q .; then
-            echo "::error::kaeris $EXPECTED_VERSION already exists on npm; bump the version"
+          # `npm view` prints nothing for a version that does not exist and fails with E404
+          # for a package that does not exist; any other failure means the registry did not
+          # answer, which must not be read as "free".
+          if out=$(npm view "kaeris@$EXPECTED_VERSION" version 2>&1); then
+            if [ -n "$out" ]; then
+              echo "::error::kaeris $EXPECTED_VERSION already exists on npm; bump the version"
+              exit 1
+            fi
+          elif ! grep -q E404 <<<"$out"; then
+            echo "$out"
+            echo "::error::npm registry did not answer; cannot tell whether $EXPECTED_VERSION is free"
             exit 1
           fi
           echo "npm kaeris $EXPECTED_VERSION: not published yet"
@@ -301,6 +313,7 @@ jobs:
           fi
 
       # No NODE_AUTH_TOKEN and no secret: npm exchanges this job's OIDC token for a
-      # single-use publish credential. --provenance links the package page to this run.
+      # single-use publish credential. With trusted publishing npm attaches provenance on its
+      # own; --provenance only states it explicitly.
       - name: Publish to npm
         run: npm publish --provenance --access public
