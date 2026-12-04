@@ -1,0 +1,25 @@
+{
+ "json": {
+  "code": 1,
+  "stdout": {
+   "ok": false,
+   "missing": {
+    "cs": [
+     "NSCameraUsageDescription"
+    ]
+   },
+   "extra": {},
+   "placeholder_issues": [],
+   "missing_files": [],
+   "faults": [],
+   "warnings": []
+  },
+  "stderr": ""
+ },
+ "human": {
+  "code": 1,
+  "stdout": "",
+  "stderr": "✗ cs: 1 missing key(s): NSCameraUsageDescription\n✗ 1 missing key\n"
+ },
+ "sarif": null
+}

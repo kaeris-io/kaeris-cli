@@ -493,6 +493,8 @@ case("fp-po-ruby-var", {"en.po": FP_REV.HDR + '\nmsgid "Hello %{user}"\nmsgstr "
      ["--source", "en.po", "--langs", "de"])
 case("fp-yaml-top-level-var", {"en.yml": 'en:\n  a: "Hello %{user}"\n  b: Bye\n', "de.yml": 'de:\n  a: "Hallo %{user}"\n  b: "Tschüss %{user}"\n'},
      ["--source", "en.yml", "--langs", "de"])
+case("fp-strings-unquoted-keys", {"en.strings": 'CFBundleDisplayName = "App";\n/* camera */\nNSCameraUsageDescription = "Needs the camera";\n',
+                                   "cs.strings": 'CFBundleDisplayName = "Aplikace";\n'}, ["--source", "en.strings", "--langs", "cs"])
 case("pretty-keys-xcstrings", {"L.xcstrings": catalog({"cart": {"localizations": {"en": plural("%lld item", "%lld items"), "de": {}}}})},
      ["--source", "L.xcstrings", "--langs", "de"])
 

@@ -102,13 +102,20 @@ const PO_UNESCAPE = { '"': '"', "\\": "\\", n: "\n", t: "\t" };
 
 const STRINGS_AT_RE = rx('"((?:[^"\\\\]|\\\\.)*)"\\s*=\\s*"((?:[^"\\\\]|\\\\.)*)"\\s*;', "y");
 const STRINGS_KEY_RE = rx('"((?:[^"\\\\]|\\\\.)*)"[ \\t]*=', "y");
+// An unquoted key (`CFBundleDisplayName = "App";`): valid in a plist, common in InfoPlist.strings.
+const STRINGS_BARE_RE = rx('([A-Za-z0-9_.]+)\\s*=\\s*"((?:[^"\\\\]|\\\\.)*)"\\s*;', "y");
+const bareAt = (text, i) => {
+  STRINGS_BARE_RE.lastIndex = i;
+  return STRINGS_BARE_RE.exec(text);
+};
 const STRINGS_BLANK = " \t\r\n\f\v﻿";
 
 // [[line, key or ""]] of the text outside comments that is no `"key" = "value";` entry: an
 // entry with an unescaped quote or without its `;`. The reader skips it, so without this note a
 // broken entry reads as a missing key (study of 100 projects, 04.12, class (e)). Each error
 // skips to the next line that starts an entry or a comment, so one broken entry is one note.
-function stringsUnread(text) {
+// An entry with an unquoted key goes to `bare` as [offset, key, value]: an entry, not an error.
+function stringsUnread(text, bare = null) {
   const out = [];
   const n = text.length;
   let i = 0;
@@ -128,6 +135,12 @@ function stringsUnread(text) {
         i = STRINGS_AT_RE.lastIndex;
         continue;
       }
+      const b = bareAt(text, i);
+      if (b) {
+        if (bare !== null) bare.push([i, b[1], unescape(b[2], STRINGS_UNESCAPE)]);
+        i += b[0].length;
+        continue;
+      }
       STRINGS_KEY_RE.lastIndex = i;
       const k = STRINGS_KEY_RE.exec(text);
       let line = 1;
@@ -141,7 +154,7 @@ function stringsUnread(text) {
         }
         i = j + 1;
         while (i < n && " \t﻿".includes(text[i])) i++;
-        if (text.startsWith('"', i) || text.startsWith("/", i)) break;
+        if (text.startsWith('"', i) || text.startsWith("/", i) || bareAt(text, i)) break;
       }
     }
   }
@@ -149,10 +162,13 @@ function stringsUnread(text) {
 }
 
 function readStrings(text) {
+  const bare = [];
+  const unread = stringsUnread(text, bare);
+  const entries = [...text.matchAll(STRINGS_RE)].map((m) => [m.index, unescape(m[1], STRINGS_UNESCAPE), unescape(m[2], STRINGS_UNESCAPE)]);
   const out = new Flat();
-  for (const m of text.matchAll(STRINGS_RE)) out.set(unescape(m[1], STRINGS_UNESCAPE), unescape(m[2], STRINGS_UNESCAPE));
+  for (const [, k, v] of [...entries, ...bare].sort((a, b) => a[0] - b[0])) out.set(k, v);
   out.unread = new Set();
-  for (const [line, k] of stringsUnread(text)) {
+  for (const [line, k] of unread) {
     const lost = Boolean(k) && !out.has(k); // an error where it costs a string, else a warning
     if (lost) out.unread.add(k);
     out.notes.push({

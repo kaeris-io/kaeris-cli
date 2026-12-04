@@ -119,15 +119,18 @@ _PO_UNESCAPE = {'"': '"', "\\": "\\", "n": "\n", "t": "\t"}
 
 
 _STRINGS_KEY_RE = re.compile(r'"((?:[^"\\]|\\.)*)"[ \t]*=')
+# An unquoted key (`CFBundleDisplayName = "App";`): valid in a plist, common in InfoPlist.strings.
+_STRINGS_BARE_RE = re.compile(r'([A-Za-z0-9_.]+)\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
 _STRINGS_BLANK = " \t\r\n\f\v﻿"
 
 
-def _strings_unread(text):
+def _strings_unread(text, bare=None):
     """[(line, key or "")] of the text outside comments that is no `"key" = "value";` entry: an
     entry with an unescaped quote or without its `;`. The reader skips it (as Apple's and the
     server's do not say either), so without this note a broken entry reads as a missing key
     (study of 100 projects, 04.12, class (e)). Each error skips to the next line that starts an
-    entry or a comment, so one broken entry is one note."""
+    entry or a comment, so one broken entry is one note. An entry with an unquoted key goes to
+    `bare` as (offset, key, value): an entry, not an error."""
     out, i, n = [], 0, len(text)
     while i < n:
         if text[i] in _STRINGS_BLANK:
@@ -139,6 +142,10 @@ def _strings_unread(text):
             j = text.find("\n", i)
             i = n if j < 0 else j + 1
         elif (m := _STRINGS_RE.match(text, i)):
+            i = m.end()
+        elif (m := _STRINGS_BARE_RE.match(text, i)):
+            if bare is not None:
+                bare.append((i, m.group(1), _unescape(m.group(2), _STRINGS_UNESCAPE)))
             i = m.end()
         else:
             k = _STRINGS_KEY_RE.match(text, i)
@@ -152,16 +159,19 @@ def _strings_unread(text):
                 i = j + 1
                 while i < n and text[i] in " \t﻿":
                     i += 1
-                if text.startswith(('"', "/"), i):
+                if text.startswith(('"', "/"), i) or _STRINGS_BARE_RE.match(text, i):
                     break
     return out
 
 
 def read_strings(text):
-    out = Flat({_unescape(m.group(1), _STRINGS_UNESCAPE): _unescape(m.group(2), _STRINGS_UNESCAPE)
-                for m in _STRINGS_RE.finditer(text)})
+    bare = []
+    unread = _strings_unread(text, bare)
+    entries = [(m.start(), _unescape(m.group(1), _STRINGS_UNESCAPE), _unescape(m.group(2), _STRINGS_UNESCAPE))
+               for m in _STRINGS_RE.finditer(text)]
+    out = Flat({k: v for _pos, k, v in sorted(entries + bare, key=lambda e: e[0])})
     out.unread = set()
-    for line, k in _strings_unread(text):
+    for line, k in unread:
         lost = bool(k) and k not in out     # an error where it costs a string, else a warning
         if lost:
             out.unread.add(k)
