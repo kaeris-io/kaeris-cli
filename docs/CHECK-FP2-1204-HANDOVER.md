@@ -8,20 +8,20 @@
 | Кандидат | cli | i18n_tool | Суть |
 |---|---|---|---|
 | 5. `one{}` вместо `=1{}` | `823e03d` | `7ccc45d9` | Не ошибка, если CLDR `one` = {1} (de/en/es/it/nl/pl…, 134 языка; pt среди них нет) |
-| 7. цифра N в ветке `=N` | `5cbe0ba`, `a6b91ae` | `6f325da8`, `3c342b69` | Цифра своей ветки — не «придуманное число»; маска на обеих сторонах (круг 2 критика) |
+| 7. цифра N в ветке `=N` | `5cbe0ba`, `a6b91ae`, `88c11cb` | `6f325da8`, `3c342b69`, `ee6d074b` | Цифра своей ветки — не «придуманное число»; маска на обеих сторонах (круг 2 критика) |
 | 4. экранированный/буквальный текст | `7e53636`, `1527e40` | `f44cb389`, `6319866f` | ICU `'{'`/`'}'`, vue-i18n `{'@'}`, JSON/объект в тексте — не плейсхолдеры; printf `%%` — не плейсхолдер, только если в строке есть другой printf-токен (круг 2 критика) |
 
 Файлы:
 - py: `kaeris/detectors.py` (5, 7), `kaeris/check.py` (4);
 - npm: `npm/src/detectors.js`, `npm/src/check.js`, `npm/src/tables.js` (генерируется `npm/tools/gen_tables.py`);
 - бэкенд: `backend/translator.py` (5, 7 — байтовая копия detectors.py), `backend/checker.py` (4);
-- тесты: `tests/test_check_fp2.py` (23), `tests/test_detector_parity.py` (пары 5/7, новый
+- тесты: `tests/test_check_fp2.py` (24), `tests/test_detector_parity.py` (пары 5/7, новый
   `test_check_placeholders_match_backend_checker`), `npm/test/gen_baselines.py` + `npm/test/corpus/fp-*`.
 
 Новые корпус-кейсы npm: `fp-de-one-for-exact-one`, `fp-ru-one-for-exact-one`, `fp-de-offset-one-for-exact-one`
 (п. 5); `fp-de-digit-of-exact-arm`, `fp-de-number-outside-exact-arm` (п. 7);
 `fp-es-escaped-literal-text`, `fp-es-escaped-literal-reverse` (п. 4); `fp-de-number-beside-exact-arm`
-(п. 7, круг 2 критика). Всего 328 кейсов.
+и `fp-fr-source-one-for-exact-one` (п. 7, круг 2 критика). Всего 329 кейсов.
 
 Скрипты замеров (лидеры, корпус, сравнение прогонов) лежат в `docs/check-fp2/scripts/`, как запускать —
 в шапке каждого. В них нет имён проектов и путей к корпусу: корпус и staging передаются аргументами,
@@ -39,6 +39,9 @@
   - Где `one` = только 1 (`_ONE_IS_ONLY_1`), ветка `one {…}` в `plural` без offset гасится как `=1`:
     иначе `=1 {1 song}` → pl `one {1 utwór}` (п. 5 с цифрой) дал бы «number 1 appears». В ru/fr и др.
     `one {1 …}` не гасится.
+  - Ветка `one {1 …}` ИСТОЧНИКА гасится как `=1` и тогда, когда в переводе есть `=1 {…}`: en
+    `one{1 book read}` → fr `=1{1 livre lu}` (корпус). Без этого маска на обеих сторонах давала
+    ложное «number 1 missing» (`88c11cb`, нашлось на перезамере корпуса).
 - **П. 4.** Порядок в `find_placeholders` важен:
   1. ICU-кавычки `'{'`/`'}'`;
   2. vue-литерал `{'…'}` — остаётся своим токеном, его порчу видно;
@@ -87,7 +90,10 @@
 - Круг 2 критика (блокер 1, маска на обеих сторонах): RED на `5b69617` — `test_check_fp2.py` 4 failed,
   18 passed; npm 380/382. GREEN на `a6b91ae`: 22 passed, npm 382/382. После правила `%%` (`1527e40`):
   `test_check_fp2.py` 23 passed, весь pytest cli 986 passed / 40 skipped, `npm test` 382/382,
-  `gen_baselines --check` 328 кейсов актуальны, parity 7 passed. Тесты бэкенда по детекторам и
+  `gen_baselines --check` 328 кейсов актуальны, parity 7 passed.
+- Источник `one{1 …}` → перевод `=1{1 …}` (`88c11cb`): RED на `ea181cc` — 1 failed, 23 passed; npm
+  381/383. GREEN: 24 passed, pytest cli 987 passed / 40 skipped, `npm test` 383/383, `gen_baselines
+  --check` 329 кейсов, parity 7 passed, набор падений тестов бэкенда тот же. Тесты бэкенда по детекторам и
   `checker`: набор падений до и после правки одинаковый (окружение: нет `OPENROUTER_API_KEY` → HTTP 500,
   `fork`), тесты плейсхолдеров 66 passed.
 
@@ -113,15 +119,21 @@
 - Лидеры: `docs/CHECK-VS-LEADERS-FP2-1204.md`, 18 строк (после круга 2 критика). Ветка — 18 из 18,
   0.2.49 — 10 (#7r засчитан как ✘: рядом с верной «number 5» ложная «number 1»), i18n-check 0.9.5 — 6.
   До правки маски ветка `5b69617` пропускала #7r3–#7r5.
-- Корпус 100 репо (0.2.49 → ветка), репо анонимны:
+- Корпус 100 репо (0.2.49 → ветка `88c11cb`, перезамер после круга 2 критика), репо анонимны,
+  скрипты `docs/check-fp2/scripts/corpus.py`, `cmp.py`, `lost.py`:
   - «=1 dropped» 646 → 644;
-  - «number 1» 1389 → 1202;
-  - только placeholder_issues 148 → 55;
-  - placeholder_issues 4863 → 4758;
-  - все faults 30917 → 30474;
+  - все «number N» 10952 → 10501, из них «number 1» 1389 → 1197;
+  - только placeholder_issues 148 → 58;
+  - placeholder_issues 4863 → 4762;
+  - все faults 30917 → 30464;
   - exit 1: 91 → 91 репо.
 
-  Ни одна метрика ни в одном репо не выросла. «=1 dropped» почти не сдвинулся: в корпусе это
+  Ни одна метрика ни в одном репо не выросла, ни один ключ не получил находку, которой не было в 0.2.49.
+  Сверка выборкой: ушедшие «number 1 … missing» — это `=1{1 active connection…}` → `=1{la conexión
+  activa…}` (цифра своей ветки). Правило `%%` (`1527e40`) вернуло 4 находки R25 ca (`no-python-format`,
+  «% of parent» → «%% del pare»); строки `.strings` `%d percent` → `%d%% restant` (7 шт.) по-прежнему
+  молчат, это верный перевод. Промежуточный замер на `1527e40` (до `88c11cb`) дал 87 ложных «number 1
+  … missing» в fr (`one{1 book}` → `=1{1 livre}`), их убрал `88c11cb`. «=1 dropped» почти не сдвинулся: в корпусе это
   сплющенный plural ja/zh/id/tr/az (открытый п. 2), а не `one` вместо `=1`.
 - backend `local_tests.sh` дал 676 «новых» падений. Сверка шла по устаревшему
   KNOWN-WINDOWS-FAILURES.md, и все падения — окружение: нет браузера Playwright, `os.getuid`, `fork`,
