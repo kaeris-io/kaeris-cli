@@ -264,9 +264,11 @@ function magnitudes(text) {
 
 // `text` with the label of every ICU exact arm `=N {…}` blanked, and the number N blanked inside
 // that arm: `=1 {1 Datei}` names the one case it answers, not a number the translator invented
-// (check false positives, round 2, 04.12, item 7). Same length as `text`.
-function maskExactArmNumbers(text) {
-  if (!text.includes("=") || !text.includes("{")) return text;
+// (check false positives, round 2, 04.12, item 7). Same length as `text`. `oneIs1`: the language's
+// `one` is the integer 1 alone, so a `one` arm of a `plural` without offset is the `=1` arm by
+// another name (item 5) and its 1 is blanked too.
+function maskExactArmNumbers(text, oneIs1 = false) {
+  if (!text.includes("{") || (!text.includes("=") && !(oneIs1 && text.includes("one")))) return text;
   const chars = text.split("");
   const walk = (off, seg, depth) => {
     if (depth > MAX_ICU_DEPTH) return;
@@ -275,15 +277,18 @@ function maskExactArmNumbers(text) {
       if (!m) continue;
       const bodyOff = s + m[0].length;
       const body = seg.slice(bodyOff, e - 1);
+      const oneArm = oneIs1 && m[1] === "plural" && !ICU_OFFSET_RE.test(seg.slice(bodyOff));
       for (const [a, b] of braceSpans(body)) {
         const label = armLabel(body, a);
         const inner = body.slice(a + 1, b - 1);
         const innerOff = off + bodyOff + a + 1;
-        if (label && label.startsWith("=")) {
-          let k = a;
-          while (k > 0 && strip(body[k - 1]) === "") k -= 1;
-          for (let i = off + bodyOff + k - label.length + 1; i < off + bodyOff + k; i++) chars[i] = " ";
-          const want = numKey(label.slice(1));
+        if (label && (label.startsWith("=") || (oneArm && label === "one"))) {
+          const want = numKey(label === "one" ? "1" : label.slice(1));
+          if (label !== "one") {
+            let k = a;
+            while (k > 0 && strip(body[k - 1]) === "") k -= 1;
+            for (let i = off + bodyOff + k - label.length + 1; i < off + bodyOff + k; i++) chars[i] = " ";
+          }
           for (const r of inner.matchAll(NUM_RUN_RE)) {
             const run = strip(r[0], " ,.'\xa0 ");
             if (run && numKey(run) === want) {
@@ -366,14 +371,16 @@ function numericFaults(original, translated, lang = "") {
   const base = (lang || "").replace(/_/g, "-").split("-")[0].toLowerCase();
   if (COUNTER_LANGS.has(base) && INDEFINITE_ARTICLE_RE.test(original)) spelled = new Set([...spelled, numKey("1")]);
   // `=1 {1 Datei}`: the arm's own number is the case it answers, not an invented or dropped one
-  // (round 2, 04.12, item 7). Each side is read without those digits only when it is accused.
-  const [trOwn] = extractNumbers(maskExactArmNumbers(translated));
-  const [srcOwn] = extractNumbers(maskExactArmNumbers(original));
+  // (round 2, 04.12, item 7). Both sides are read without those digits, so an N added or lost
+  // outside the arm is still seen. Where `one` is 1 alone, `one {1 utwór}` is that arm (item 5).
+  const oneIs1 = ONE_IS_ONLY_1.has(base);
+  const [trOwn] = extractNumbers(maskExactArmNumbers(translated, oneIs1));
+  const [srcOwn] = extractNumbers(maskExactArmNumbers(original, oneIs1));
   // Counter subtraction: what the translation has more of than the source
-  const added = [...trOwn].filter(([k, v]) => v - src.get(k) > 0).map(([k]) => k).filter((k) => !spelled.has(k));
+  const added = [...trOwn].filter(([k, v]) => v - srcOwn.get(k) > 0).map(([k]) => k).filter((k) => !spelled.has(k));
   for (const num of sorted(added)) faults.push(`number ${trDisp.get(num)} appears in the translation but not the source`);
   if (tr.size) {
-    const lost = [...srcOwn].filter(([k, v]) => v - tr.get(k) > 0).map(([k]) => k);
+    const lost = [...srcOwn].filter(([k, v]) => v - trOwn.get(k) > 0).map(([k]) => k);
     for (const num of sorted(lost)) faults.push(`number ${srcDisp.get(num)} from the source is missing or changed in the translation`);
   }
   return faults;

@@ -1,0 +1,57 @@
+{
+ "json": {
+  "code": 1,
+  "stdout": {
+   "ok": false,
+   "missing": {},
+   "extra": {},
+   "placeholder_issues": [],
+   "missing_files": [],
+   "faults": [
+    {
+     "lang": "de",
+     "key": "a",
+     "msg": "number 1 appears in the translation but not the source",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "b",
+     "msg": "number 1 from the source is missing or changed in the translation",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "c",
+     "msg": "number 1 appears in the translation but not the source",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "d",
+     "msg": "number 3 appears in the translation but not the source",
+     "severity": "error"
+    }
+   ],
+   "warnings": [
+    {
+     "lang": "de",
+     "msg": "inconsistent translation of \"{n, plural, =1 {1 file} other {# files}}\" across 2 keys: 1 x {n, plural, =1 {1 Datei} other {# Dateien}}, {n, plural, =1 {1 Datei, 3 Ordner} other {# Dateien}}",
+     "severity": "warn"
+    },
+    {
+     "lang": "de",
+     "msg": "c: translation +79% vs source (typical +35%) — may overflow UI",
+     "severity": "warn"
+    }
+   ]
+  },
+  "stderr": ""
+ },
+ "human": {
+  "code": 1,
+  "stdout": "",
+  "stderr": "✗ de: 4 translation fault(s):\n    a: number 1 appears in the translation but not the source\n    b: number 1 from the source is missing or changed in the translation\n    c: number 1 appears in the translation but not the source\n    d: number 3 appears in the translation but not the source\n! de: 2 warning(s):\n    : inconsistent translation of \"{n, plural, =1 {1 file} other {# files}}\" across 2 keys: 1 x {n, plural, =1 {1 Datei} other {# Dateien}}, {n, plural, =1 {1 Datei, 3 Ordner} other {# Dateien}}\n    : c: translation +79% vs source (typical +35%) — may overflow UI\n✗ 4 translation faults\n"
+ },
+ "sarif": null
+}

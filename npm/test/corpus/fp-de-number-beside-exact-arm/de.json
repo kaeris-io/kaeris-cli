@@ -1,0 +1,6 @@
+{
+  "a": "1 x {n, plural, =1 {1 Datei} other {# Dateien}}",
+  "b": "{n, plural, =1 {1 Datei} other {# Dateien}}",
+  "c": "{count, plural, =1{1 Element konnte nicht bearbeitet werden} other{{count} 1 Elemente konnten nicht bearbeitet werden}}",
+  "d": "{n, plural, =1 {1 Datei, 3 Ordner} other {# Dateien}}"
+}

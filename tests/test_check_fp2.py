@@ -91,6 +91,42 @@ def test_other_digit_inside_the_exact_arm_is_still_caught():
     r = numbers("{n, plural, =1 {a file} other {# files}}",
                 "{n, plural, =1 {2 Dateien} other {# Dateien}}", "de")
     assert any("number 2 appears" in m for m in r), r
+    r = numbers("{n, plural, =1 {1 file} other {# files}}",
+                "{n, plural, =1 {1 Datei, 3 Ordner} other {# Dateien}}", "de")
+    assert any("number 3 appears" in m for m in r), r
+
+
+# The digit N is masked on BOTH sides (critic, round 2): a source that also has N in its own
+# `=N` arm must not hide an extra or a lost N outside the arm.
+def test_extra_digit_outside_the_arm_when_the_source_arm_has_it_too():
+    r = numbers("{n, plural, =1 {1 file} other {# files}}",
+                "1 x {n, plural, =1 {1 Datei} other {# Dateien}}", "de")
+    assert any("number 1 appears" in m for m in r), r
+
+
+def test_lost_digit_outside_the_arm_when_the_translation_arm_has_it_too():
+    r = numbers("1 x {n, plural, =1 {1 file} other {# files}}",
+                "{n, plural, =1 {1 Datei} other {# Dateien}}", "de")
+    assert any("number 1 from the source is missing" in m for m in r), r
+
+
+def test_extra_digit_in_the_other_arm_is_caught():
+    src = "{count, plural, =1{Failed to edit 1 item} other{Failed to edit {count} items}}"
+    tr = ("{count, plural, =1{1 Element konnte nicht bearbeitet werden} "
+          "other{{count} 1 Elemente konnten nicht bearbeitet werden}}")
+    r = numbers(src, tr, "de")
+    assert any("number 1 appears" in m for m in r), r
+
+
+def test_one_arm_answering_exact_one_keeps_its_digit_where_one_is_only_1():
+    # Item 5 with a digit: pl `one` is 1 alone, so `one {1 utwór}` is the `=1 {1 song}` case.
+    assert numbers("{n, plural, =1 {1 song} other {# songs}}",
+                   "{n, plural, one {1 utwór} few {# utwory} many {# utworów} other {# utworu}}",
+                   "pl") == []
+    # ru `one` is also 21: its literal 1 is not the arm's own number, so it is still reported.
+    r = numbers("{n, plural, =1 {1 song} other {# songs}}",
+                "{n, plural, one {1 песня} few {# песни} many {# песен} other {# песни}}", "ru")
+    assert any("number 1 appears" in m for m in r), r
 
 
 # 4. escaped or literal text is not a placeholder ----------------------------------------------

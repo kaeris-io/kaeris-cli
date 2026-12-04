@@ -146,6 +146,17 @@ CORPUS += [
     ("{n, plural, =1 {a file} other {# files}}", "{n, plural, =1 {2 Dateien} other {# Dateien}}", "de"),
 ]
 
+# round 2, critic: the arm's digit is masked on BOTH sides, so an N added or lost beside the arm
+# is still seen when the other side's arm has N as well.
+CORPUS += [
+    ("{n, plural, =1 {1 file} other {# files}}", "1 x {n, plural, =1 {1 Datei} other {# Dateien}}", "de"),
+    ("1 x {n, plural, =1 {1 file} other {# files}}", "{n, plural, =1 {1 Datei} other {# Dateien}}", "de"),
+    ("{count, plural, =1{Failed to edit 1 item} other{Failed to edit {count} items}}",
+     "{count, plural, =1{1 Element konnte nicht bearbeitet werden} other{{count} 1 Elemente konnten nicht bearbeitet werden}}", "de"),
+    ("{n, plural, =1 {1 file} other {# files}}", "{n, plural, =1 {1 Datei, 3 Ordner} other {# Dateien}}", "de"),
+    ("{n, plural, =1 {1 song} other {# songs}}", "{n, plural, one {1 песня} few {# песни} many {# песен} other {# песни}}", "ru"),
+]
+
 GLOSSARY = ["KAERIS"]
 
 # round 2 (04.12), item 4: check's placeholder identity (backend/checker.py ports it) reads

@@ -528,6 +528,14 @@ case("fp-es-escaped-literal-reverse",
       "es.json": J({"at": "Correo {«@»} {name}", "vue": "Notas", "quoted": "¿Eliminar?", "name": "Hola",
                     "s": "archivos", "pct": "%% hecho", "pct2": "100%%s", "pct3": "Ahorra 50 % ahora"})},
      ["--source", "en.json", "--langs", "es"])
+# round 2, critic: the arm's digit is masked on BOTH sides, so N added or lost beside the arm is seen
+case("fp-de-number-beside-exact-arm", {"en.json": J({"a": "{n, plural, =1 {1 file} other {# files}}", "b": "1 x {n, plural, =1 {1 file} other {# files}}",
+                                                   "c": "{count, plural, =1{Failed to edit 1 item} other{Failed to edit {count} items}}",
+                                                   "d": "{n, plural, =1 {1 file} other {# files}}"}),
+                                       "de.json": J({"a": "1 x {n, plural, =1 {1 Datei} other {# Dateien}}", "b": "{n, plural, =1 {1 Datei} other {# Dateien}}",
+                                                   "c": "{count, plural, =1{1 Element konnte nicht bearbeitet werden} other{{count} 1 Elemente konnten nicht bearbeitet werden}}",
+                                                   "d": "{n, plural, =1 {1 Datei, 3 Ordner} other {# Dateien}}"})},
+     ["--source", "en.json", "--langs", "de"])
 case("pretty-keys-xcstrings", {"L.xcstrings": catalog({"cart": {"localizations": {"en": plural("%lld item", "%lld items"), "de": {}}}})},
      ["--source", "L.xcstrings", "--langs", "de"])
 
@@ -640,6 +648,12 @@ HAND = [
     ("{n, plural, =1 {a file} other {# files}} in the folder", "{n, plural, =1 {1 Datei} other {# Dateien}} in 5 Ordnern", "de", None),
     ("{n} files", "1 {n, plural, =1 {1 Datei} other {# Dateien}}", "de", None),
     ("{n, plural, =1 {a file} other {# files}}", "{n, plural, =1 {2 Dateien} other {# Dateien}}", "de", None),
+    # round 2, critic: the arm's digit is masked on both sides
+    ("{n, plural, =1 {1 file} other {# files}}", "1 x {n, plural, =1 {1 Datei} other {# Dateien}}", "de", None),
+    ("1 x {n, plural, =1 {1 file} other {# files}}", "{n, plural, =1 {1 Datei} other {# Dateien}}", "de", None),
+    ("{count, plural, =1{Failed to edit 1 item} other{Failed to edit {count} items}}", "{count, plural, =1{1 Element konnte nicht bearbeitet werden} other{{count} 1 Elemente konnten nicht bearbeitet werden}}", "de", None),
+    ("{n, plural, =1 {1 file} other {# files}}", "{n, plural, =1 {1 Datei, 3 Ordner} other {# Dateien}}", "de", None),
+    ("{n, plural, =1 {1 song} other {# songs}}", "{n, plural, one {1 песня} few {# песни} many {# песен} other {# песни}}", "ru", None),
 ]
 WORDS = {
     "de": ["Speichern", "Abbrechen", "Datei", "Einstellungen", "Willkommen", "Sie", "du", "dein", "Ihnen", "Konto", "löschen", "Weiter"],

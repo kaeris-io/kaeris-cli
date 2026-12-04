@@ -312,13 +312,16 @@ def _magnitudes(text: str) -> str:
                                    10**6 if m.group("m") else 10**3), text)
 
 
-def _mask_exact_arm_numbers(text: str) -> str:
+def _mask_exact_arm_numbers(text: str, one_is_1: bool = False) -> str:
     """`text` with the label of every ICU exact arm `=N {…}` blanked, and with the number N
     blanked inside that arm: `=1 {1 Datei}` says the one case it is the arm of, so it is not a
     number the translator invented (check false positives, round 2, 04.12, item 7). Any other
     number, inside the arm or outside the block, is left for _numeric_faults. Same length as
-    `text`; at most _MAX_ICU_DEPTH arms deep."""
-    if "=" not in text or "{" not in text:
+    `text`; at most _MAX_ICU_DEPTH arms deep.
+
+    `one_is_1`: the language's `one` is the integer 1 alone (_ONE_IS_ONLY_1), so a `one` arm of
+    a `plural` without offset is the `=1` arm by another name (item 5) and its 1 is blanked too."""
+    if "{" not in text or ("=" not in text and not (one_is_1 and "one" in text)):
         return text
     chars = list(text)
 
@@ -331,17 +334,20 @@ def _mask_exact_arm_numbers(text: str) -> str:
                 continue
             body_off = m.end()
             body = seg[body_off:e - 1]
+            one_arm = (one_is_1 and m.group(1) == "plural"
+                       and not _ICU_OFFSET_RE.match(seg, body_off))
             for a, b in _brace_spans(body):
                 label = _arm_label(body, a)
                 inner = body[a + 1:b - 1]
                 inner_off = off + body_off + a + 1
-                if label and label.startswith("="):
-                    k = a
-                    while k > 0 and body[k - 1].isspace():
-                        k -= 1
-                    for i in range(off + body_off + k - len(label) + 1, off + body_off + k):
-                        chars[i] = " "
-                    want = _num_key(label[1:])
+                if label and (label.startswith("=") or (one_arm and label == "one")):
+                    want = _num_key("1" if label == "one" else label[1:])
+                    if label != "one":
+                        k = a
+                        while k > 0 and body[k - 1].isspace():
+                            k -= 1
+                        for i in range(off + body_off + k - len(label) + 1, off + body_off + k):
+                            chars[i] = " "
                     for r in _NUM_RUN_RE.finditer(inner):
                         run = r.group(0).strip(" ,.'  ")
                         if run and _num_key(run) == want:
@@ -489,14 +495,16 @@ def _numeric_faults(original: str, translated: str, lang: str = "") -> list[str]
     if base in _COUNTER_LANGS and _INDEFINITE_ARTICLE_RE.search(original):
         spelled = spelled | {_num_key("1")}
     # `=1 {1 Datei}`: the arm's own number is the case it answers, not a number the translator
-    # invented or dropped (round 2, 04.12, item 7). Each side is read without those digits only
-    # when it is the one accused, so a `one {1 utwór}` answering `=1 {1 song}` still matches.
-    tr_own = _extract_numbers(_mask_exact_arm_numbers(translated))[0]
-    src_own = _extract_numbers(_mask_exact_arm_numbers(original))[0]
-    for num in sorted(set(tr_own - src) - spelled):
+    # invented or dropped (round 2, 04.12, item 7). Both sides are read without those digits, so
+    # an N added or lost OUTSIDE the arm is still seen when the other side's arm has N as well.
+    # Where `one` is the integer 1 alone, `one {1 utwór}` is that arm too (item 5).
+    one_is_1 = base in _ONE_IS_ONLY_1
+    tr_own = _extract_numbers(_mask_exact_arm_numbers(translated, one_is_1))[0]
+    src_own = _extract_numbers(_mask_exact_arm_numbers(original, one_is_1))[0]
+    for num in sorted(set(tr_own - src_own) - spelled):
         faults.append(f"number {tr_disp[num]} appears in the translation but not the source")
     if tr:                                   # skip when the translation spelled every number out
-        for num in sorted(src_own - tr):
+        for num in sorted(src_own - tr_own):
             faults.append(f"number {src_disp[num]} from the source is missing or changed in the translation")
     return faults
 

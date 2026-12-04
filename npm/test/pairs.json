@@ -1682,6 +1682,70 @@
    ]
   },
   {
+   "src": "{n, plural, =1 {1 file} other {# files}}",
+   "tgt": "1 x {n, plural, =1 {1 Datei} other {# Dateien}}",
+   "lang": "de",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "number 1 appears in the translation but not the source"
+    }
+   ]
+  },
+  {
+   "src": "1 x {n, plural, =1 {1 file} other {# files}}",
+   "tgt": "{n, plural, =1 {1 Datei} other {# Dateien}}",
+   "lang": "de",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "number 1 from the source is missing or changed in the translation"
+    }
+   ]
+  },
+  {
+   "src": "{count, plural, =1{Failed to edit 1 item} other{Failed to edit {count} items}}",
+   "tgt": "{count, plural, =1{1 Element konnte nicht bearbeitet werden} other{{count} 1 Elemente konnten nicht bearbeitet werden}}",
+   "lang": "de",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "number 1 appears in the translation but not the source"
+    }
+   ]
+  },
+  {
+   "src": "{n, plural, =1 {1 file} other {# files}}",
+   "tgt": "{n, plural, =1 {1 Datei, 3 Ordner} other {# Dateien}}",
+   "lang": "de",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "number 3 appears in the translation but not the source"
+    }
+   ]
+  },
+  {
+   "src": "{n, plural, =1 {1 song} other {# songs}}",
+   "tgt": "{n, plural, one {1 песня} few {# песни} many {# песен} other {# песни}}",
+   "lang": "ru",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "number 1 appears in the translation but not the source"
+    },
+    {
+     "severity": "error",
+     "msg": "ICU exact-match branch =1 {…} was dropped in the translation"
+    }
+   ]
+  },
+  {
    "src": "Line one\nLine two",
    "tgt": "Line one\nLine two",
    "lang": "de",
