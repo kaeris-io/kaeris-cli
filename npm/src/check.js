@@ -247,7 +247,7 @@ const rubyVars = (text) => new Set([...text.matchAll(RUBY_VAR_RE)].map((m) => m[
 function sectionVars(sourceFlat) {
   const out = new Map();
   for (const [key, val] of sourceFlat) {
-    if (typeof val !== "string") continue;
+    if (typeof val !== "string" || !key.includes(".")) continue;
     const sec = sectionOf(key);
     if (!out.has(sec)) out.set(sec, new Set());
     for (const v of rubyVars(val)) out.get(sec).add(v);
@@ -269,7 +269,7 @@ function siblingVars(key, srcVal, tgtVal, secVars) {
 export function checkLocales(sourceObj, langs, loadTarget, glossary = null) {
   const sourceFlat = flattenAll(sourceObj);
   const optional = sourceObj.countOptional ?? new Set();
-  const secVars = sectionVars(sourceFlat);
+  const secVars = sourceObj.railsSections ? sectionVars(sourceFlat) : new Map();
 
   const result = {
     ok: true,

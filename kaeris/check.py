@@ -412,10 +412,11 @@ _INVENTED_RUBY_RE = re.compile(r"^invented placeholder %\{([\w\d_]+)\} \(not in 
 
 def _section_vars(source_flat):
     """{section: Rails `%{name}` variables its source strings use}. A section is the key without
-    its last part (`pager.empty` -> `pager`)."""
+    its last part (`pager.empty` -> `pager`); a top-level key has none. Called for a YAML source
+    only: the rule is Rails' (one set of variables per section), not flat JSON's or .po's."""
     out = {}
     for key, val in source_flat.items():
-        if isinstance(val, str):
+        if isinstance(val, str) and "." in key:
             out.setdefault(key.rpartition(".")[0], set()).update(_RUBY_VAR_RE.findall(val))
     return out
 
@@ -457,7 +458,7 @@ def check_locales(source_obj, langs, load_target, glossary=None, terms=None):
     """
     source_flat = flatten_all(source_obj)
     optional = getattr(source_obj, "count_optional", ())
-    section_vars = _section_vars(source_flat)
+    section_vars = _section_vars(source_flat) if getattr(source_obj, "rails_sections", False) else {}
 
     result = {
         "ok": True,

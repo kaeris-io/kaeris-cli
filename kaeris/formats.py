@@ -48,6 +48,7 @@ class Flat(dict):
         self.notes = []
         self.skip_pairwise = False
         self.count_optional = set()   # keys whose text may leave the number out (.po singular)
+        self.rails_sections = False   # a YAML source: Rails passes one set of variables per section
 
 
 EXTENSIONS = {
@@ -865,7 +866,9 @@ def read_yaml(text):
         raise FormatError(f"Invalid YAML: {e}") from None
     if len(data) == 1 and _LOCALE_ROOT_RE.match(next(iter(data))) and isinstance(next(iter(data.values())), dict):
         data = next(iter(data.values()))
-    return Flat(inc.flatten_all(data))
+    out = Flat(inc.flatten_all(data))
+    out.rails_sections = True
+    return out
 
 
 def read_fluent(text):

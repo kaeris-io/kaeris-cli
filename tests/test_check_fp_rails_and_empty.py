@@ -8,10 +8,11 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from kaeris import check as C  # noqa: E402
+from kaeris import formats as F  # noqa: E402
 
-SRC = {"pager": {"empty": "No %{model} found", "single": "Showing <b>1</b> entry",
-                 "all": "Showing <b>all %{n}</b> entries"},
-       "other": {"title": "Hello %{user}"}}
+# The section rule is Rails', so the source is read as Rails YAML (review 04.12, item 2).
+SRC = F.read_yaml('en:\n  pager:\n    empty: "No %{model} found"\n    single: "Showing <b>1</b> entry"\n'
+                  '    all: "Showing <b>all %{n}</b> entries"\n  other:\n    title: "Hello %{user}"\n')
 
 
 def run(tgt, lang="eo"):

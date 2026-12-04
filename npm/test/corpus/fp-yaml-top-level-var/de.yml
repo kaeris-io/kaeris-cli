@@ -1,0 +1,3 @@
+de:
+  a: "Hallo %{user}"
+  b: "Tschüss %{user}"

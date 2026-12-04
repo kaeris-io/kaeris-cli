@@ -32,6 +32,7 @@ export class Flat extends Map {
     this.notes = [];
     this.skipPairwise = false;
     this.countOptional = new Set();
+    this.railsSections = false; // a YAML source: Rails passes one set of variables per section
   }
 }
 
@@ -932,7 +933,9 @@ function readYaml(text) {
     const [k, v] = data.entries().next().value;
     if (LOCALE_ROOT_RE.test(k) && v instanceof Map) data = v;
   }
-  return new Flat(flattenAll(data));
+  const out = new Flat(flattenAll(data));
+  out.railsSections = true;
+  return out;
 }
 
 function readFluent(text) {

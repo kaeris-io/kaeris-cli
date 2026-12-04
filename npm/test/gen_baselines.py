@@ -486,7 +486,14 @@ case("fp-po-de-renamed-count", {"en.po": FP_REV.PO_SRC, "de.po": FP_REV.DE_HDR +
      'msgstr[0] "%(count)d Datei"\nmsgstr[1] "%(num)d Dateien"\n'}, ["--source", "en.po", "--langs", "de"])
 case("fp-po-he-renamed-count", {"en.po": FP_REV.PO_SRC, "he.po": FP_REV.HE_HDR + _FP_REV_PO +
      'msgstr[0] "%(cnt)d קובץ"\nmsgstr[1] "%(num)d קבצים"\nmsgstr[2] "%(num)d קבצים"\n'}, ["--source", "en.po", "--langs", "he"])
-case("pretty-keys-xcstrings",{"L.xcstrings": catalog({"cart": {"localizations": {"en": plural("%lld item", "%lld items"), "de": {}}}})},
+case("fp-json-flat-ruby-var", {"en.json": J({"a": "Hello %{user}", "b": "Bye"}), "de.json": J({"a": "Hallo %{user}", "b": "Tschüss %{user}"})},
+     ["--source", "en.json", "--langs", "de"])
+case("fp-po-ruby-var", {"en.po": FP_REV.HDR + '\nmsgid "Hello %{user}"\nmsgstr ""\n\nmsgid "Bye"\nmsgstr ""\n',
+     "de.po": FP_REV.DE_HDR + '\nmsgid "Hello %{user}"\nmsgstr "Hallo %{user}"\n\nmsgid "Bye"\nmsgstr "Tschüss %{user}"\n'},
+     ["--source", "en.po", "--langs", "de"])
+case("fp-yaml-top-level-var", {"en.yml": 'en:\n  a: "Hello %{user}"\n  b: Bye\n', "de.yml": 'de:\n  a: "Hallo %{user}"\n  b: "Tschüss %{user}"\n'},
+     ["--source", "en.yml", "--langs", "de"])
+case("pretty-keys-xcstrings", {"L.xcstrings": catalog({"cart": {"localizations": {"en": plural("%lld item", "%lld items"), "de": {}}}})},
      ["--source", "L.xcstrings", "--langs", "de"])
 
 
