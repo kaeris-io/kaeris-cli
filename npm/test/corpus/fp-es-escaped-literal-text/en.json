@@ -1,0 +1,10 @@
+{
+  "vue": "{'{'}Notes{'}'}",
+  "at": "Mail {'@'} {name}",
+  "icu": "Type '{'name'}' to insert {user}",
+  "json": "Send {\"user_id\": \"int\"} as the body",
+  "obj": "Options {title: { text: \"My Chart\" }}",
+  "pct": "%d percent remaining",
+  "pct2": "Save 50% now",
+  "pct3": "%d%% done"
+}

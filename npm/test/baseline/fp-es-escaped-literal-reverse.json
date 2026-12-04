@@ -1,0 +1,118 @@
+{
+ "json": {
+  "code": 1,
+  "stdout": {
+   "ok": false,
+   "missing": {},
+   "extra": {},
+   "placeholder_issues": [
+    {
+     "lang": "es",
+     "key": "at",
+     "missing": [
+      "{'@'}"
+     ],
+     "added": [
+      "{«@»}"
+     ]
+    },
+    {
+     "lang": "es",
+     "key": "vue",
+     "missing": [
+      "{'{'}",
+      "{'}'}"
+     ],
+     "added": []
+    },
+    {
+     "lang": "es",
+     "key": "quoted",
+     "missing": [
+      "{name}"
+     ],
+     "added": []
+    },
+    {
+     "lang": "es",
+     "key": "name",
+     "missing": [
+      "{name}"
+     ],
+     "added": []
+    },
+    {
+     "lang": "es",
+     "key": "s",
+     "missing": [
+      "%s"
+     ],
+     "added": []
+    },
+    {
+     "lang": "es",
+     "key": "pct",
+     "missing": [
+      "%d"
+     ],
+     "added": []
+    },
+    {
+     "lang": "es",
+     "key": "pct2",
+     "missing": [
+      "%s"
+     ],
+     "added": []
+    }
+   ],
+   "missing_files": [],
+   "faults": [
+    {
+     "lang": "es",
+     "key": "quoted",
+     "msg": "lost placeholder {name}",
+     "severity": "error"
+    },
+    {
+     "lang": "es",
+     "key": "name",
+     "msg": "lost placeholder {name}",
+     "severity": "error"
+    },
+    {
+     "lang": "es",
+     "key": "s",
+     "msg": "lost placeholder %s",
+     "severity": "error"
+    },
+    {
+     "lang": "es",
+     "key": "pct",
+     "msg": "lost placeholder %d",
+     "severity": "error"
+    },
+    {
+     "lang": "es",
+     "key": "pct2",
+     "msg": "lost placeholder %s",
+     "severity": "error"
+    },
+    {
+     "lang": "es",
+     "key": "pct3",
+     "msg": "lost placeholder %%",
+     "severity": "error"
+    }
+   ],
+   "warnings": []
+  },
+  "stderr": ""
+ },
+ "human": {
+  "code": 1,
+  "stdout": "",
+  "stderr": "✗ es: 7 placeholder mismatch(es):\n    at: missing [\"{'@'}\"], added ['{«@»}']\n    vue: missing [\"{'{'}\", \"{'}'}\"], added -\n    quoted: missing ['{name}'], added -\n    name: missing ['{name}'], added -\n    s: missing ['%s'], added -\n    pct: missing ['%d'], added -\n    pct2: missing ['%s'], added -\n✗ es: 6 translation fault(s):\n    quoted: lost placeholder {name}\n    name: lost placeholder {name}\n    s: lost placeholder %s\n    pct: lost placeholder %d\n    pct2: lost placeholder %s\n    pct3: lost placeholder %%\n✗ 7 placeholder mismatches, 6 translation faults\n"
+ },
+ "sarif": null
+}

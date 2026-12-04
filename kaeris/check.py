@@ -90,17 +90,48 @@ def find_placeholders(text):
         found.add(m.group(0))
         for i in range(m.start(), m.end()):
             chars[i] = " "
+    # 1b) Escaped or literal text is not a placeholder (check false positives, round 2, 04.12,
+    #     item 4). An ICU-quoted single brace `'{'` / `'}'` is text and is blanked first (so
+    #     `'{'name'}'` is not read as the literal `{'name'}`); a vue-i18n literal `{'@'}` /
+    #     `{'{'}` is then kept whole as its own token, so a literal that was dropped or altered
+    #     (`{«@»}`) is still reported.
+    for m in _ICU_QUOTED_BRACE_RE.finditer("".join(chars)):
+        for i in range(m.start(), m.end()):
+            chars[i] = " "
+    for m in _LITERAL_INTERPOLATION_RE.finditer("".join(chars)):
+        found.add(m.group(0))
+        for i in range(m.start(), m.end()):
+            chars[i] = " "
     masked = "".join(chars)
-    # 2) Balanced {...} brace spans (plain/doubled/ICU) on the ${}-masked text.
+    # 2) Balanced {...} brace spans (plain/doubled/ICU) on the ${}-masked text. A JSON or
+    #    object literal written into the text (`{"user_id": "int"}`) is text, not a placeholder.
     spans = _brace_spans(masked)
-    found.update(_brace_identity(masked[s:e]) for s, e in spans)
-    # 3) Mask brace regions too so percent scanning can't double-count them.
+    found.update(_brace_identity(masked[s:e]) for s, e in spans if not _is_object_literal(masked[s:e]))
+    # 3) Mask brace regions too so percent scanning can't double-count them, and `%%`, the
+    #    printf escape of a literal percent sign (`50%%` reads "50%", `%%s` is not `%s`).
     for s, e in spans:
         for i in range(s, e):
             chars[i] = " "
-    remainder = "".join(chars)
+    remainder = _DOUBLE_PERCENT_RE.sub("  ", "".join(chars))
     found.update(_PERCENT_RE.findall(remainder))
     return found
+
+
+# vue-i18n literal interpolation: `{'@'}`, `{'{'}`, `{'}'}`, `{'it''s'}`.
+_LITERAL_INTERPOLATION_RE = re.compile(r"\{'(?:[^']|'')*'\}")
+# ICU MessageFormat quoting of a single brace: `'{'` and `'}'` are the characters themselves.
+_ICU_QUOTED_BRACE_RE = re.compile(r"(?<!\{)'\{'|'\}'(?!\})")
+_DOUBLE_PERCENT_RE = re.compile(r"%%")
+_OBJECT_KEY_RE = re.compile(r"\s*[A-Za-z_$][\w$]*\s*:")
+
+
+def _is_object_literal(span_text):
+    """`{"user_id": "int"}` or `{title: { text: "My Chart" }}`: a JSON / JS object shown in the
+    text. It starts with a quoted key, or a bare key and a colon with a string value inside."""
+    inner = span_text[1:-1]
+    if inner.lstrip().startswith('"'):
+        return True
+    return bool(_OBJECT_KEY_RE.match(inner)) and '"' in inner
 
 
 # A .po plural has msgstr[0], [1] and, for languages with more forms, [2]... Only the first two

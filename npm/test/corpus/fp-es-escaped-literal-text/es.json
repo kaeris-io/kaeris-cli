@@ -1,0 +1,10 @@
+{
+  "vue": "{'{'}Notas{'}'}",
+  "at": "Correo {'@'} {name}",
+  "icu": "Escribe '{'nombre'}' para insertar {user}",
+  "json": "Envía {\"id_usuario\": \"int\"} como cuerpo",
+  "obj": "Opciones {title: { text: \"My Chart\" }}",
+  "pct": "Quedan %d%%",
+  "pct2": "Ahorra 50 %% ahora",
+  "pct3": "%d %% hecho"
+}

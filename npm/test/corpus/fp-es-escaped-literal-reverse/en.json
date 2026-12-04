@@ -1,0 +1,10 @@
+{
+  "at": "Mail {'@'} {name}",
+  "vue": "{'{'}Notes{'}'}",
+  "quoted": "Delete '{name}'?",
+  "name": "Hello {name}",
+  "s": "%s files",
+  "pct": "%d%% done",
+  "pct2": "100%%s %s",
+  "pct3": "Save 50%% now"
+}

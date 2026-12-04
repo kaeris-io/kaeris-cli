@@ -59,12 +59,33 @@ export function findPlaceholders(text) {
     found.add(m[0]);
     mask(m.index, m.index + m[0].length);
   }
+  // Escaped or literal text is not a placeholder (round 2, 04.12, item 4): an ICU-quoted single
+  // brace `'{'` / `'}'` is blanked first, then a vue-i18n literal `{'@'}` is kept whole as a token.
+  for (const m of chars.join("").matchAll(ICU_QUOTED_BRACE_RE)) mask(m.index, m.index + m[0].length);
+  for (const m of chars.join("").matchAll(LITERAL_INTERPOLATION_RE)) {
+    found.add(m[0]);
+    mask(m.index, m.index + m[0].length);
+  }
   const masked = chars.join("");
   const spans = braceSpans(masked);
-  for (const [s, e] of spans) found.add(braceIdentity(masked.slice(s, e)));
+  for (const [s, e] of spans) if (!isObjectLiteral(masked.slice(s, e))) found.add(braceIdentity(masked.slice(s, e)));
   for (const [s, e] of spans) mask(s, e);
-  for (const m of chars.join("").matchAll(PERCENT_RE)) found.add(m[0]);
+  // `%%` is the printf escape of a literal percent sign
+  for (const m of chars.join("").replace(/%%/g, "  ").matchAll(PERCENT_RE)) found.add(m[0]);
   return found;
+}
+
+// vue-i18n literal interpolation: `{'@'}`, `{'{'}`, `{'it''s'}`
+const LITERAL_INTERPOLATION_RE = rx("\\{'(?:[^']|'')*'\\}", "g");
+// ICU MessageFormat quoting of a single brace: `'{'` and `'}'` are the characters themselves
+const ICU_QUOTED_BRACE_RE = rx("(?<!\\{)'\\{'|'\\}'(?!\\})", "g");
+const OBJECT_KEY_RE = rx("^\\s*[A-Za-z_$][\\w$]*\\s*:");
+
+// `{"user_id": "int"}` or `{title: { text: "My Chart" }}`: a JSON / JS object shown in the text
+function isObjectLiteral(spanText) {
+  const inner = spanText.slice(1, -1);
+  if (strip(inner).startsWith('"')) return true;
+  return OBJECT_KEY_RE.test(inner) && inner.includes('"');
 }
 
 // A .po plural has msgstr[0], [1] and, for languages with more forms, [2]... Only the first two

@@ -91,3 +91,44 @@ def test_other_digit_inside_the_exact_arm_is_still_caught():
     r = numbers("{n, plural, =1 {a file} other {# files}}",
                 "{n, plural, =1 {2 Dateien} other {# Dateien}}", "de")
     assert any("number 2 appears" in m for m in r), r
+
+
+# 4. escaped or literal text is not a placeholder ----------------------------------------------
+def ph_issues(src, tgt, lang="es"):
+    return C.check_locales({"a": src}, [lang], lambda _l: {"a": tgt})["placeholder_issues"]
+
+
+def test_vue_literal_braces_around_translated_word():
+    assert ph_issues("{'{'}Notes{'}'}", "{'{'}Notas{'}'}") == []
+    assert ph_issues("Mail {'@'} {name}", "Correo {'@'} {name}") == []
+
+
+def test_vue_literal_that_was_broken_is_still_reported():
+    assert ph_issues("Mail {'@'} {name}", "Correo {«@»} {name}")
+    assert ph_issues("{'{'}Notes{'}'}", "Notas")
+
+
+def test_icu_quoted_braces_are_text():
+    assert ph_issues("Type '{'name'}' to insert {user}", "Escribe '{'nombre'}' para insertar {user}") == []
+
+
+def test_quoted_placeholder_outside_icu_is_still_a_placeholder():
+    assert ph_issues("Delete '{name}'?", "¿Eliminar?")
+
+
+def test_json_literal_in_text_is_not_a_placeholder():
+    assert ph_issues('Send {"user_id": "int"} as the body', 'Envía {"id_usuario": "int"} como cuerpo') == []
+    assert ph_issues('Options {title: { text: "My Chart" }}', 'Opciones {title: { text: "Mi gráfico" }}') == []
+
+
+def test_double_percent_is_a_literal_percent():
+    assert ph_issues("Save 50%% now", "Ahorra 50 % ahora") == []
+    assert ph_issues("Save 50% now", "Ahorra 50 %% ahora") == []
+    assert ph_issues("%d%% done", "%d %% hecho") == []
+
+
+def test_real_lost_placeholders_are_still_reported():
+    assert ph_issues("Hello {name}", "Hola")
+    assert ph_issues("%s files", "archivos")
+    assert ph_issues("%d%% done", "%% hecho")
+    assert ph_issues("100%%s %s", "100%%s")

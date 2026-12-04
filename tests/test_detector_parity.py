@@ -148,8 +148,26 @@ CORPUS += [
 
 GLOSSARY = ["KAERIS"]
 
+# round 2 (04.12), item 4: check's placeholder identity (backend/checker.py ports it) reads
+# escaped or literal text as text; a really lost placeholder is still one.
+PLACEHOLDER_TEXTS = [
+    "{'{'}Notes{'}'}", "{'{'}Notas{'}'}", "Mail {'@'} {name}", "Correo {«@»} {name}",
+    "Type '{'name'}' to insert {user}", "Delete '{name}'?", 'Send {"user_id": "int"} as the body',
+    'Options {title: { text: "My Chart" }}', "Save 50%% now", "Ahorra 50 %% ahora", "%d%% done",
+    "%% hecho", "100%%s %s", "100%%s", "Hello {name}", "%s files",
+]
+
 @unittest.skipIf(BK is None, "backend/translator.py not importable — parity skipped")
 class TestDetectorParity(unittest.TestCase):
+    def test_check_placeholders_match_backend_checker(self):
+        from kaeris import check as c
+        try:
+            import checker
+        except Exception as exc:  # the server's checker needs the rest of backend/
+            self.skipTest(f"backend/checker.py not importable: {exc}")
+        for text in PLACEHOLDER_TEXTS:
+            self.assertEqual(c.find_placeholders(text), checker.find_placeholders(text), text)
+
     def test_string_detectors_match_backend(self):
         from kaeris import detectors as d
         for src, tr, lang in CORPUS:
