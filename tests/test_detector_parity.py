@@ -103,6 +103,26 @@ CORPUS += [
     ("{n, plural, one {# file} other {# files}}", "{n, plural, other {# x}}", "tl"),
 ]
 
+# check false positives (04.12): word forms (ar zero/one/two, he one/two) may leave the number
+# out, the plural argument shown in an arm is not a duplicate, and zh/ja/ko may drop `=1` only
+# while `other` shows the number. Both copies must agree, with and without the target language.
+CORPUS += [
+    ("{count, plural, one {# year} other {# years}}",
+     "{count, plural, one {שנה} two {שנתיים} other {# שנים}}", "he"),
+    ("{count, plural, one {{count} file} other {{count} files}}",
+     "{count, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {{count} ملفات}"
+     " many {{count} ملفًا} other {{count} ملف}}", "ar"),
+    ("{count, plural, one {{count} file} other {{count} files}}",
+     "{count, plural, zero {لا} one {ملف} two {ملفان} few {{count} {count}} many {{count}} other {{count}}}", "ar"),
+    ("{count, plural, one {# file} other {# files}}",
+     "{count, plural, one {Datei} other {# Dateien}}", "de"),
+    ("{enabled} on", "{enabled, plural, =1{1 on} other{{enabled} on}}", "pt"),
+    ("{n, plural, =1 {one event} other {# events}}", "{n, plural, other {# 个事件}}", "zh"),
+    ("{n, plural, =1 {one event} other {{n} events}}", "{n, plural, other {{n} 件}}", "ja"),
+    ("{n, plural, =1 {one event} other {# events}}", "{n, plural, other {事件}}", "zh"),
+    ("{n, plural, =1 {one event} other {# events}}", "{n, plural, other {# Ereignisse}}", "de"),
+]
+
 GLOSSARY = ["KAERIS"]
 
 @unittest.skipIf(BK is None, "backend/translator.py not importable — parity skipped")
@@ -115,6 +135,8 @@ class TestDetectorParity(unittest.TestCase):
                              BK._lost_placeholders(src, tr), (src, tr))
             self.assertEqual(d._placeholder_type_faults(src, tr),
                              BK._placeholder_type_faults(src, tr), (src, tr))
+            self.assertEqual(d._placeholder_type_faults(src, tr, lang),
+                             BK._placeholder_type_faults(src, tr, lang), (src, tr, lang))
             self.assertEqual(d._numeric_faults(src, tr), BK._numeric_faults(src, tr), (src, tr))
             self.assertEqual(d._entity_faults(src, tr), BK._entity_faults(src, tr), (src, tr))
             self.assertEqual(d._icu_faults(src, tr, lang), BK._icu_faults(src, tr, lang), (src, tr, lang))
