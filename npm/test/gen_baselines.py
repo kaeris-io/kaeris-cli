@@ -467,6 +467,18 @@ case("fp-empty-translation-once", {"en.yml": _FP_RAILS_EN, "eo.yml": _fp_rails_e
      ["--source", "en.yml", "--langs", "eo"])
 case("fp-empty-translation-blank", {"en.yml": _FP_RAILS_EN, "eo.yml": _fp_rails_eo("Montras <b>1</b> eron", "   ")},
      ["--source", "en.yml", "--langs", "eo"])
+# (e) a .strings syntax error is a parse error with its line, not a missing key (study 04.12)
+_FP_STR_EN = ('/* Class = "NSMenuItem"; title = "Hide"; ObjectID = "Ab1-cd-234"; */\n'
+              '"Ab1-cd-234.title" = "Hide";\n// note\n"greeting" = "Say \\"hi\\"";\n"bye" = "Bye";\n')
+case("fp-strings-unescaped-quote", {"en.strings": _FP_STR_EN, "cs.strings":
+     '"Ab1-cd-234.title" = "Skrýt";\n"greeting" = "Řekni "ahoj"";\n"bye" = "Nashle";\n'},
+     ["--source", "en.strings", "--langs", "cs"])
+case("fp-strings-missing-semicolon", {"en.strings": _FP_STR_EN, "cs.strings":
+     '"Ab1-cd-234.title" = "Skrýt"\n"greeting" = "Řekni \\"ahoj\\"";\n"bye" = "Nashle";\n'},
+     ["--source", "en.strings", "--langs", "cs"])
+case("fp-strings-key-absent", {"en.strings": _FP_STR_EN, "cs.strings":
+     '/* Class = "NSMenuItem"; title = "Skrýt"; */\n"Ab1-cd-234.title" = "Skrýt";\n"bye" = "Nashle";\n'},
+     ["--source", "en.strings", "--langs", "cs"])
 case("pretty-keys-xcstrings", {"L.xcstrings": catalog({"cart": {"localizations": {"en": plural("%lld item", "%lld items"), "de": {}}}})},
      ["--source", "L.xcstrings", "--langs", "de"])
 

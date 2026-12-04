@@ -99,9 +99,66 @@ function unescape(s, mapping) {
 const STRINGS_UNESCAPE = { '"': '"', "\\": "\\", n: "\n", t: "\t", r: "\r" };
 const PO_UNESCAPE = { '"': '"', "\\": "\\", n: "\n", t: "\t" };
 
+const STRINGS_AT_RE = rx('"((?:[^"\\\\]|\\\\.)*)"\\s*=\\s*"((?:[^"\\\\]|\\\\.)*)"\\s*;', "y");
+const STRINGS_KEY_RE = rx('"((?:[^"\\\\]|\\\\.)*)"[ \\t]*=', "y");
+const STRINGS_BLANK = " \t\r\n\f\v﻿";
+
+// [[line, key or ""]] of the text outside comments that is no `"key" = "value";` entry: an
+// entry with an unescaped quote or without its `;`. The reader skips it, so without this note a
+// broken entry reads as a missing key (study of 100 projects, 04.12, class (e)). Each error
+// skips to the next line that starts an entry or a comment, so one broken entry is one note.
+function stringsUnread(text) {
+  const out = [];
+  const n = text.length;
+  let i = 0;
+  while (i < n) {
+    if (STRINGS_BLANK.includes(text[i])) {
+      i++;
+    } else if (text.startsWith("/*", i)) {
+      const j = text.indexOf("*/", i + 2);
+      i = j < 0 ? n : j + 2;
+    } else if (text.startsWith("//", i)) {
+      const j = text.indexOf("\n", i);
+      i = j < 0 ? n : j + 1;
+    } else {
+      STRINGS_AT_RE.lastIndex = i;
+      const m = STRINGS_AT_RE.exec(text);
+      if (m) {
+        i = STRINGS_AT_RE.lastIndex;
+        continue;
+      }
+      STRINGS_KEY_RE.lastIndex = i;
+      const k = STRINGS_KEY_RE.exec(text);
+      let line = 1;
+      for (let p = text.indexOf("\n"); p >= 0 && p < i; p = text.indexOf("\n", p + 1)) line++;
+      out.push([line, k ? unescape(k[1], STRINGS_UNESCAPE) : ""]);
+      while (i < n) {
+        const j = text.indexOf("\n", i);
+        if (j < 0) {
+          i = n;
+          break;
+        }
+        i = j + 1;
+        while (i < n && " \t﻿".includes(text[i])) i++;
+        if (text.startsWith('"', i) || text.startsWith("/", i)) break;
+      }
+    }
+  }
+  return out;
+}
+
 function readStrings(text) {
   const out = new Flat();
   for (const m of text.matchAll(STRINGS_RE)) out.set(unescape(m[1], STRINGS_UNESCAPE), unescape(m[2], STRINGS_UNESCAPE));
+  out.unread = new Set();
+  for (const [line, k] of stringsUnread(text)) {
+    const lost = Boolean(k) && !out.has(k); // an error where it costs a string, else a warning
+    if (lost) out.unread.add(k);
+    out.notes.push({
+      key: k, severity: lost ? "error" : "warn",
+      msg: `parse error at line ${line}: this entry cannot be read (an unescaped " or a missing ;), so its text is not used`,
+    });
+  }
   return out;
 }
 

@@ -300,7 +300,11 @@ export function checkLocales(sourceObj, langs, loadTarget, glossary = null) {
       const added = issue.added.filter((a) => !sib.has(a.slice(1, -1)));
       if (issue.missing.length || added.length) issues.push({ ...issue, added });
     }
-    const [pluralFaults, missing, extraLeft] = pluralSetFaults(sourceFlat, targetFlat, missingAll, extra, lang);
+    // A .strings entry the reader could not parse is reported by its note above, once, as a
+    // parse error: not also as a missing key (formats.stringsUnread).
+    const unread = targetObj.unread ?? new Set();
+    const missingRead = missingAll.filter((k) => !unread.has(k));
+    const [pluralFaults, missing, extraLeft] = pluralSetFaults(sourceFlat, targetFlat, missingRead, extra, lang);
     if (missing.length) {
       result.missing.set(lang, missing);
       result.ok = false;

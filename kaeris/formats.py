@@ -117,9 +117,57 @@ _STRINGS_UNESCAPE = {'"': '"', "\\": "\\", "n": "\n", "t": "\t", "r": "\r"}
 _PO_UNESCAPE = {'"': '"', "\\": "\\", "n": "\n", "t": "\t"}
 
 
+_STRINGS_KEY_RE = re.compile(r'"((?:[^"\\]|\\.)*)"[ \t]*=')
+_STRINGS_BLANK = " \t\r\n\f\v﻿"
+
+
+def _strings_unread(text):
+    """[(line, key or "")] of the text outside comments that is no `"key" = "value";` entry: an
+    entry with an unescaped quote or without its `;`. The reader skips it (as Apple's and the
+    server's do not say either), so without this note a broken entry reads as a missing key
+    (study of 100 projects, 04.12, class (e)). Each error skips to the next line that starts an
+    entry or a comment, so one broken entry is one note."""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        if text[i] in _STRINGS_BLANK:
+            i += 1
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            i = n if j < 0 else j + 1
+        elif (m := _STRINGS_RE.match(text, i)):
+            i = m.end()
+        else:
+            k = _STRINGS_KEY_RE.match(text, i)
+            out.append((text.count("\n", 0, i) + 1,
+                        _unescape(k.group(1), _STRINGS_UNESCAPE) if k else ""))
+            while i < n:
+                j = text.find("\n", i)
+                if j < 0:
+                    i = n
+                    break
+                i = j + 1
+                while i < n and text[i] in " \t﻿":
+                    i += 1
+                if text.startswith(('"', "/"), i):
+                    break
+    return out
+
+
 def read_strings(text):
-    return Flat({_unescape(m.group(1), _STRINGS_UNESCAPE): _unescape(m.group(2), _STRINGS_UNESCAPE)
-                 for m in _STRINGS_RE.finditer(text)})
+    out = Flat({_unescape(m.group(1), _STRINGS_UNESCAPE): _unescape(m.group(2), _STRINGS_UNESCAPE)
+                for m in _STRINGS_RE.finditer(text)})
+    out.unread = set()
+    for line, k in _strings_unread(text):
+        lost = bool(k) and k not in out     # an error where it costs a string, else a warning
+        if lost:
+            out.unread.add(k)
+        out.notes.append({"key": k, "severity": "error" if lost else "warn",
+                          "msg": f"parse error at line {line}: this entry cannot be read (an "
+                                 f"unescaped \" or a missing ;), so its text is not used"})
+    return out
 
 
 # ── .po ───────────────────────────────────────────────────────────────────────

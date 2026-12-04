@@ -475,6 +475,10 @@ def check_locales(source_obj, langs, load_target, glossary=None, terms=None):
             else:
                 result["warnings"].append({**rec, "severity": "warn"})
         missing, extra, issues = diff_locale(source_flat, target_flat, pair, lang_optional)
+        # A .strings entry the reader could not parse is reported by its note above, once, as a
+        # parse error: not also as a missing key (formats._strings_unread).
+        unread = getattr(target_obj, "unread", ())
+        missing = [k for k in missing if k not in unread]
         plural_faults, missing, extra = _plural_set_faults(source_flat, target_flat, missing,
                                                            extra, lang)
         if missing:

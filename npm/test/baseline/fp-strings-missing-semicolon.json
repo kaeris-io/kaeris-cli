@@ -1,0 +1,28 @@
+{
+ "json": {
+  "code": 1,
+  "stdout": {
+   "ok": false,
+   "missing": {},
+   "extra": {},
+   "placeholder_issues": [],
+   "missing_files": [],
+   "faults": [
+    {
+     "lang": "cs",
+     "key": "Ab1-cd-234.title",
+     "msg": "parse error at line 1: this entry cannot be read (an unescaped \" or a missing ;), so its text is not used",
+     "severity": "error"
+    }
+   ],
+   "warnings": []
+  },
+  "stderr": ""
+ },
+ "human": {
+  "code": 1,
+  "stdout": "",
+  "stderr": "✗ cs: 1 translation fault(s):\n    Ab1-cd-234.title: parse error at line 1: this entry cannot be read (an unescaped \" or a missing ;), so its text is not used\n✗ 1 translation fault\n"
+ },
+ "sarif": null
+}
