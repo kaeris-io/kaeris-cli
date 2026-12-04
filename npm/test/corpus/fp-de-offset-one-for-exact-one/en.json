@@ -1,0 +1,3 @@
+{
+  "a": "{n, plural, offset:1 =1 {only you} other {you and # others}}"
+}

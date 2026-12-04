@@ -807,6 +807,22 @@ _HAS_ONE = frozenset({
     "st", "sv", "sw", "syr", "ta", "te", "teo", "ti", "tig", "tk", "tl", "tn", "tr", "ts",
     "tzm", "ug", "uk", "ur", "uz", "ve", "vec", "vo", "vun", "wa", "wae", "xh", "xog", "yi",
     "zu"})
+# The languages of _HAS_ONE whose `one` holds the integer 1 and no other integer (babel 2.18,
+# integers 0..1000): there `one {…}` says exactly what `=1 {…}` says, unless the block has an
+# offset. Not ru/uk/hr… (`one` is also 21, 31…), fr/pt/hi… (0 and 1), sl (101), gd (11), nor
+# cv/ie/kok/sh, which babel does not resolve. Check false positives, round 2 (04.12), item 5.
+_ONE_IS_ONLY_1 = frozenset({
+    "af", "an", "ar", "asa", "ast", "az", "bal", "bem", "bez", "bg", "blo", "brx", "ca", "ce",
+    "cgg", "chr", "ckb", "cs", "cy", "da", "de", "dv", "ee", "el", "en", "eo", "es", "et", "eu",
+    "fi", "fo", "fur", "fy", "ga", "gl", "gsw", "ha", "haw", "he", "hu", "ia", "io", "it", "iu",
+    "iw", "jgo", "ji", "jmc", "ka", "kaj", "kcg", "kk", "kkj", "kl", "ks", "ksb", "ksh", "ku",
+    "kw", "ky", "lag", "lb", "lg", "lij", "lld", "mas", "mgo", "ml", "mn", "mo", "mr", "mt",
+    "naq", "nb", "nd", "ne", "nl", "nn", "nnh", "no", "nr", "ny", "nyn", "om", "or", "os", "pap",
+    "pl", "ps", "rm", "ro", "rof", "rwk", "saq", "sat", "sc", "scn", "sd", "sdh", "se", "seh",
+    "sk", "sma", "smj", "smn", "sms", "sn", "so", "sq", "ss", "ssy", "st", "sv", "sw", "syr",
+    "ta", "te", "teo", "tig", "tk", "tn", "tr", "ts", "ug", "ur", "uz", "ve", "vec", "vo", "vun",
+    "wae", "xh", "xog", "yi"})
+_ICU_OFFSET_RE = re.compile(r"\s*offset\s*:")
 # The languages whose plurals the published 0.2.43 already failed on a missing CLDR form: the
 # table above as it stood then (Welsh came in 0.2.45). A plural finding 0.2.43 did not report is
 # a warning (variant B, P1.3, 19.11): it fails only with --strict, so an upgrade turns no CI red
@@ -973,8 +989,34 @@ def _icu_findings(original: str, translated: str, lang: str) -> list[tuple[str, 
         # Only while that arm still shows the number: `other {事件}` says no count at all.
         if ex == "=1" and base in _NO_SINGULAR and _other_shows_count(tr):
             continue
+        # German `one {ein Termin}` for an English `=1 {one event}`: where `one` is the integer 1
+        # and nothing else, the translator kept the case and only spelled it the CLDR way (study
+        # of 100 projects, 04.12). Russian `one` is also 21, and fr `one` is also 0: still dropped.
+        if ex == "=1" and base in _ONE_IS_ONLY_1 and _one_stands_for_exact_one(src, tr):
+            continue
         faults.append((f"ICU exact-match branch {ex} {{…}} was dropped in the translation", "error"))
     return faults
+
+
+def _one_stands_for_exact_one(src: list[tuple[str, str]], tr: list[tuple[str, str]]) -> bool:
+    """Whether every source block whose `=1` the translation dropped became a `one` arm that says
+    the same: blocks paired by position (same count), both `plural`, the translation has `one`,
+    the source has no `one` of its own (then its `=1` meant something apart from `one`), and
+    neither side has an offset (`one` then matches the value minus the offset, not 1)."""
+    if len(src) != len(tr):
+        return False
+    hit = False
+    for (st, ss), (tt, ts) in zip(src, tr):
+        sa, ta = _icu_arms(ss), _icu_arms(ts)
+        if not sa or not ta or "=1" not in sa[2] or "=1" in ta[2]:
+            continue
+        if st != "plural" or tt != "plural" or "one" in sa[1] or "one" not in ta[1]:
+            return False
+        if (_ICU_OFFSET_RE.match(ss, _ICU_HEAD_RE.match(ss).end())
+                or _ICU_OFFSET_RE.match(ts, _ICU_HEAD_RE.match(ts).end())):
+            return False
+        hit = True
+    return hit
 
 # Formal/informal (T–V) register markers per base language. Informal is matched
 # case-insensitively; the German FORMAL "Sie/Ihnen" is case-SENSITIVE on purpose (lowercase

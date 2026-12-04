@@ -123,6 +123,18 @@ CORPUS += [
     ("{n, plural, =1 {one event} other {# events}}", "{n, plural, other {# Ereignisse}}", "de"),
 ]
 
+# check false positives, round 2 (04.12), item 5: `one` written for `=1` is silent only where
+# `one` is the integer 1 alone, the source has no `one` of its own and there is no offset.
+CORPUS += [
+    ("{n, plural, =1 {one event} other {{n} events}}", "{n, plural, one {ein Termin} other {{n} Termine}}", "de"),
+    ("{n, plural, =1 {one event} other {{n} events}}", "{n, plural, one {un événement} other {{n} événements}}", "fr"),
+    ("{n, plural, =1 {one event} other {{n} events}}",
+     "{n, plural, one {одно событие} few {{n} события} many {{n} событий} other {{n} события}}", "ru"),
+    ("{n, plural, =1 {just this one} one {# event} other {# events}}", "{n, plural, one {# Termin} other {# Termine}}", "de"),
+    ("{n, plural, offset:1 =1 {only you} other {you and # others}}",
+     "{n, plural, offset:1 one {nur du} other {du und # andere}}", "de"),
+]
+
 GLOSSARY = ["KAERIS"]
 
 @unittest.skipIf(BK is None, "backend/translator.py not importable — parity skipped")

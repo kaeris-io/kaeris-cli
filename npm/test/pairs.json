@@ -1570,6 +1570,84 @@
    ]
   },
   {
+   "src": "{n, plural, =1 {one event} other {{n} events}}",
+   "tgt": "{n, plural, one {ein Termin} other {{n} Termine}}",
+   "lang": "de",
+   "glossary": null,
+   "expect": []
+  },
+  {
+   "src": "{n, plural, =1 {one event} other {{n} events}}",
+   "tgt": "{n, plural, one {un evento} other {{n} eventos}}",
+   "lang": "es",
+   "glossary": null,
+   "expect": []
+  },
+  {
+   "src": "{n, plural, =0 {no events} =1 {one event} other {{n} events}}",
+   "tgt": "{n, plural, one {ein Termin} other {{n} Termine}}",
+   "lang": "de",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "ICU exact-match branch =0 {…} was dropped in the translation"
+    }
+   ]
+  },
+  {
+   "src": "{n, plural, =1 {one event} other {{n} events}}",
+   "tgt": "{n, plural, one {un événement} other {{n} événements}}",
+   "lang": "fr",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "ICU exact-match branch =1 {…} was dropped in the translation"
+    }
+   ]
+  },
+  {
+   "src": "{n, plural, =1 {one event} other {{n} events}}",
+   "tgt": "{n, plural, one {одно событие} few {{n} события} many {{n} событий} other {{n} события}}",
+   "lang": "ru",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "ICU exact-match branch =1 {…} was dropped in the translation"
+    }
+   ]
+  },
+  {
+   "src": "{n, plural, =1 {just this one} one {# event} other {# events}}",
+   "tgt": "{n, plural, one {# Termin} other {# Termine}}",
+   "lang": "de",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "ICU exact-match branch =1 {…} was dropped in the translation"
+    }
+   ]
+  },
+  {
+   "src": "{n, plural, offset:1 =1 {only you} other {you and # others}}",
+   "tgt": "{n, plural, offset:1 one {nur du} other {du und # andere}}",
+   "lang": "de",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "number 1 from the source is missing or changed in the translation"
+    },
+    {
+     "severity": "error",
+     "msg": "ICU exact-match branch =1 {…} was dropped in the translation"
+    }
+   ]
+  },
+  {
    "src": "Line one\nLine two",
    "tgt": "Line one\nLine two",
    "lang": "de",

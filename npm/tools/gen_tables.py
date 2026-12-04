@@ -54,6 +54,8 @@ def build():
         "CLDR_REQUIRED": {k: sorted(v) for k, v in d._CLDR_REQUIRED.items()},
         "NO_SINGULAR": sorted(d._NO_SINGULAR),
         "HAS_ONE": sorted(d._HAS_ONE),
+        "ONE_IS_ONLY_1": sorted(d._ONE_IS_ONLY_1),
+        "ICU_OFFSET_RE": pat(d._ICU_OFFSET_RE),
         "PLURAL_RED_SINCE_043": sorted(d._PLURAL_RED_SINCE_043),
         "REGISTER_MARKERS": {k: [pat(a), pat(b)] for k, (a, b) in d._REGISTER_MARKERS.items()},
         "LANG_EXPANSION": d._LANG_EXPANSION,

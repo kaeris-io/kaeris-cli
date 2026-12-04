@@ -498,6 +498,14 @@ case("fp-strings-unquoted-keys", {"en.strings": 'CFBundleDisplayName = "App";\n/
 _FP_ZH_SRC = J({"a": "{n, plural, =1 {one event} other {{n} events}}"})
 case("fp-zh-other-no-count", {"en.json": _FP_ZH_SRC, "zh.json": J({"a": "{n, plural, other {事件}}"})}, ["--source", "en.json", "--langs", "zh"])
 case("fp-zh-other-hash", {"en.json": _FP_ZH_SRC, "zh.json": J({"a": "{n, plural, other {# 个事件}}"})}, ["--source", "en.json", "--langs", "zh"])
+# round 2 (04.12), item 5: `one {…}` written instead of `=1 {…}`
+case("fp-de-one-for-exact-one", {"en.json": _FP_ZH_SRC, "de.json": J({"a": "{n, plural, one {ein Termin} other {{n} Termine}}"})},
+     ["--source", "en.json", "--langs", "de"])
+case("fp-ru-one-for-exact-one", {"en.json": _FP_ZH_SRC, "ru.json": J({"a": "{n, plural, one {одно событие} few {{n} события} many {{n} событий} other {{n} события}}"})},
+     ["--source", "en.json", "--langs", "ru"])
+case("fp-de-offset-one-for-exact-one", {"en.json": J({"a": "{n, plural, offset:1 =1 {only you} other {you and # others}}"}),
+                                        "de.json": J({"a": "{n, plural, offset:1 one {nur du} other {du und # andere}}"})},
+     ["--source", "en.json", "--langs", "de"])
 case("pretty-keys-xcstrings", {"L.xcstrings": catalog({"cart": {"localizations": {"en": plural("%lld item", "%lld items"), "de": {}}}})},
      ["--source", "L.xcstrings", "--langs", "de"])
 
@@ -594,6 +602,14 @@ HAND = [
     ("{n, plural, =0 {no events} =1 {one event} other {{n} events}}", "{n, plural, =0 {이벤트 없음} other {이벤트 {n}개}}", "ko", None),
     ("{n, plural, =0 {no events} =1 {one event} other {{n} events}}", "{n, plural, =0 {keine Termine} other {{n} Termine}}", "de", None),
     ("{n, plural, =0 {no events} =1 {one event} other {{n} events}}", "{n, plural, =1 {一个事件} other {{n} 个事件}}", "zh", None),
+    # round 2 (04.12), item 5: `one` instead of `=1` where `one` is 1 alone; ru/fr, own `one`, offset stay errors
+    ("{n, plural, =1 {one event} other {{n} events}}", "{n, plural, one {ein Termin} other {{n} Termine}}", "de", None),
+    ("{n, plural, =1 {one event} other {{n} events}}", "{n, plural, one {un evento} other {{n} eventos}}", "es", None),
+    ("{n, plural, =0 {no events} =1 {one event} other {{n} events}}", "{n, plural, one {ein Termin} other {{n} Termine}}", "de", None),
+    ("{n, plural, =1 {one event} other {{n} events}}", "{n, plural, one {un événement} other {{n} événements}}", "fr", None),
+    ("{n, plural, =1 {one event} other {{n} events}}", "{n, plural, one {одно событие} few {{n} события} many {{n} событий} other {{n} события}}", "ru", None),
+    ("{n, plural, =1 {just this one} one {# event} other {# events}}", "{n, plural, one {# Termin} other {# Termine}}", "de", None),
+    ("{n, plural, offset:1 =1 {only you} other {you and # others}}", "{n, plural, offset:1 one {nur du} other {du und # andere}}", "de", None),
 ]
 WORDS = {
     "de": ["Speichern", "Abbrechen", "Datei", "Einstellungen", "Willkommen", "Sie", "du", "dein", "Ihnen", "Konto", "löschen", "Weiter"],

@@ -454,6 +454,10 @@ const WORD_FORMS = new Map([
 ]);
 // Languages whose CLDR rules have a `one` category: only these owe `one` (not yue, not an unknown code).
 export const HAS_ONE = new Set(T.HAS_ONE);
+// Languages whose `one` is the integer 1 and nothing else: there `one {…}` says what `=1 {…}`
+// says, unless the block has an offset. See _ONE_IS_ONLY_1 in kaeris/detectors.py.
+export const ONE_IS_ONLY_1 = new Set(T.ONE_IS_ONLY_1);
+const ICU_OFFSET_RE = rx("^" + T.ICU_OFFSET_RE.source);
 // Languages whose plurals the published 0.2.43 already failed on a missing form (variant B).
 // See _PLURAL_RED_SINCE_043 and _icu_findings in kaeris/detectors.py.
 export const PLURAL_RED_SINCE_043 = new Set(T.PLURAL_RED_SINCE_043);
@@ -578,9 +582,32 @@ export function icuFindings(original, translated, lang) {
     // A language without a singular says "1" with its `other` arm: `=1` has nothing to carry over.
     // Only while that arm still shows the number: `other {事件}` says no count at all.
     if (ex === "=1" && NO_SINGULAR.has(base) && otherShowsCount(tr)) continue;
+    // de `one {ein Termin}` for `=1 {one event}`: `one` is 1 and nothing else there. ru `one` is also
+    // 21, fr `one` is also 0: still dropped.
+    if (ex === "=1" && ONE_IS_ONLY_1.has(base) && oneStandsForExactOne(src, tr)) continue;
     faults.push([`ICU exact-match branch ${ex} {…} was dropped in the translation`, "error"]);
   }
   return faults;
+}
+
+// Whether every source block whose `=1` the translation dropped became a `one` arm saying the same:
+// paired by position, both plural, `one` in the translation, none in the source, no offset on
+// either side. See _one_stands_for_exact_one in kaeris/detectors.py.
+function oneStandsForExactOne(src, tr) {
+  if (src.length !== tr.length) return false;
+  let hit = false;
+  for (let i = 0; i < src.length; i++) {
+    const [st, ss] = src[i];
+    const [tt, ts] = tr[i];
+    const sa = icuArms(ss);
+    const ta = icuArms(ts);
+    if (!sa || !ta || !sa[2].has("=1") || ta[2].has("=1")) continue;
+    if (st !== "plural" || tt !== "plural" || sa[1].has("one") || !ta[1].has("one")) return false;
+    if (ICU_OFFSET_RE.test(ss.slice(ICU_HEAD_RE.exec(ss)[0].length))
+        || ICU_OFFSET_RE.test(ts.slice(ICU_HEAD_RE.exec(ts)[0].length))) return false;
+    hit = true;
+  }
+  return hit;
 }
 
 // ── file-level: register, overflow, consistency ───────────────────────────────

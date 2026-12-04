@@ -1,0 +1,3 @@
+{
+  "a": "{n, plural, =1 {one event} other {{n} events}}"
+}
