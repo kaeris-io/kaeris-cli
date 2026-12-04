@@ -180,6 +180,8 @@ def diff_locale(source_flat, target_flat, pair=True, optional=()):
             continue
         if not src_val.strip():
             continue                    # an empty source has nothing to compare against
+        if not tgt_val.strip():
+            continue                    # an empty translation is reported as one (check_locales)
         src_ph = find_placeholders(src_val)
         tgt_ph = find_placeholders(tgt_val)
         if src_ph != tgt_ph:

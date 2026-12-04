@@ -133,6 +133,7 @@ export function diffLocale(sourceFlat, targetFlat, pair = true, optional = new S
   for (const [key, srcVal, tgtVal] of pairs(sourceFlat, targetFlat, optional)) {
     if (typeof srcVal !== "string" || typeof tgtVal !== "string") continue;
     if (!strip(srcVal)) continue; // an empty source has nothing to compare against
+    if (!strip(tgtVal)) continue; // an empty translation is reported as one (checkLocales)
     const srcPh = findPlaceholders(srcVal);
     const tgtPh = findPlaceholders(tgtVal);
     if (!setEq(srcPh, tgtPh)) issues.push({ key, missing: sorted(setDiff(srcPh, tgtPh)), added: sorted(setDiff(tgtPh, srcPh)) });
