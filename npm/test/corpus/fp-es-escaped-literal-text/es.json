@@ -5,6 +5,6 @@
   "json": "Envía {\"id_usuario\": \"int\"} como cuerpo",
   "obj": "Opciones {title: { text: \"My Chart\" }}",
   "pct": "Quedan %d%%",
-  "pct2": "Ahorra 50 %% ahora",
+  "pct2": "%s: 50 %% de descuento",
   "pct3": "%d %% hecho"
 }

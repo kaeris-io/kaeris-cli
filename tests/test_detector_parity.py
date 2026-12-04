@@ -165,7 +165,7 @@ PLACEHOLDER_TEXTS = [
     "{'{'}Notes{'}'}", "{'{'}Notas{'}'}", "Mail {'@'} {name}", "Correo {«@»} {name}",
     "Type '{'name'}' to insert {user}", "Delete '{name}'?", 'Send {"user_id": "int"} as the body',
     'Options {title: { text: "My Chart" }}', "Save 50%% now", "Ahorra 50 %% ahora", "%d%% done",
-    "%% hecho", "100%%s %s", "100%%s", "Hello {name}", "%s files",
+    "%% hecho", "100%%s %s", "100%%s", "% of parent", "%% del pare", "%s: 50%% off", "%s: 50 %% de descuento", "Hello {name}", "%s files",
 ]
 
 @unittest.skipIf(BK is None, "backend/translator.py not importable — parity skipped")

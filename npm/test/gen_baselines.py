@@ -517,16 +517,16 @@ case("fp-de-number-outside-exact-arm", {"en.json": J({"a": "{n, plural, =1 {a fi
 case("fp-es-escaped-literal-text",
      {"en.json": J({"vue": "{'{'}Notes{'}'}", "at": "Mail {'@'} {name}", "icu": "Type '{'name'}' to insert {user}",
                     "json": 'Send {"user_id": "int"} as the body', "obj": 'Options {title: { text: "My Chart" }}',
-                    "pct": "%d percent remaining", "pct2": "Save 50% now", "pct3": "%d%% done"}),
+                    "pct": "%d percent remaining", "pct2": "%s: 50%% off", "pct3": "%d%% done"}),
       "es.json": J({"vue": "{'{'}Notas{'}'}", "at": "Correo {'@'} {name}", "icu": "Escribe '{'nombre'}' para insertar {user}",
                     "json": 'Envía {"id_usuario": "int"} como cuerpo', "obj": 'Opciones {title: { text: "My Chart" }}',
-                    "pct": "Quedan %d%%", "pct2": "Ahorra 50 %% ahora", "pct3": "%d %% hecho"})},
+                    "pct": "Quedan %d%%", "pct2": "%s: 50 %% de descuento", "pct3": "%d %% hecho"})},
      ["--source", "en.json", "--langs", "es"])
 case("fp-es-escaped-literal-reverse",
      {"en.json": J({"at": "Mail {'@'} {name}", "vue": "{'{'}Notes{'}'}", "quoted": "Delete '{name}'?", "name": "Hello {name}",
-                    "s": "%s files", "pct": "%d%% done", "pct2": "100%%s %s", "pct3": "Save 50%% now"}),
+                    "s": "%s files", "pct": "%d%% done", "pct2": "100%%s %s", "pct3": "Save 50%% now", "pct4": "% of parent"}),
       "es.json": J({"at": "Correo {«@»} {name}", "vue": "Notas", "quoted": "¿Eliminar?", "name": "Hola",
-                    "s": "archivos", "pct": "%% hecho", "pct2": "100%%s", "pct3": "Ahorra 50 % ahora"})},
+                    "s": "archivos", "pct": "%% hecho", "pct2": "100%%s", "pct3": "Ahorra 50 % ahora", "pct4": "%% del pare"})},
      ["--source", "en.json", "--langs", "es"])
 # round 2, critic: the arm's digit is masked on BOTH sides, so N added or lost beside the arm is seen
 case("fp-de-number-beside-exact-arm", {"en.json": J({"a": "{n, plural, =1 {1 file} other {# files}}", "b": "1 x {n, plural, =1 {1 file} other {# files}}",

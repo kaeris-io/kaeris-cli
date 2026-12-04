@@ -55,7 +55,9 @@
      "missing": [
       "%d"
      ],
-     "added": []
+     "added": [
+      "%%"
+     ]
     },
     {
      "lang": "es",
@@ -63,7 +65,25 @@
      "missing": [
       "%s"
      ],
+     "added": [
+      "%%"
+     ]
+    },
+    {
+     "lang": "es",
+     "key": "pct3",
+     "missing": [
+      "%%"
+     ],
      "added": []
+    },
+    {
+     "lang": "es",
+     "key": "pct4",
+     "missing": [],
+     "added": [
+      "%%"
+     ]
     }
    ],
    "missing_files": [],
@@ -112,7 +132,7 @@
  "human": {
   "code": 1,
   "stdout": "",
-  "stderr": "✗ es: 7 placeholder mismatch(es):\n    at: missing [\"{'@'}\"], added ['{«@»}']\n    vue: missing [\"{'{'}\", \"{'}'}\"], added -\n    quoted: missing ['{name}'], added -\n    name: missing ['{name}'], added -\n    s: missing ['%s'], added -\n    pct: missing ['%d'], added -\n    pct2: missing ['%s'], added -\n✗ es: 6 translation fault(s):\n    quoted: lost placeholder {name}\n    name: lost placeholder {name}\n    s: lost placeholder %s\n    pct: lost placeholder %d\n    pct2: lost placeholder %s\n    pct3: lost placeholder %%\n✗ 7 placeholder mismatches, 6 translation faults\n"
+  "stderr": "✗ es: 9 placeholder mismatch(es):\n    at: missing [\"{'@'}\"], added ['{«@»}']\n    vue: missing [\"{'{'}\", \"{'}'}\"], added -\n    quoted: missing ['{name}'], added -\n    name: missing ['{name}'], added -\n    s: missing ['%s'], added -\n    pct: missing ['%d'], added ['%%']\n    pct2: missing ['%s'], added ['%%']\n    pct3: missing ['%%'], added -\n    pct4: missing -, added ['%%']\n✗ es: 6 translation fault(s):\n    quoted: lost placeholder {name}\n    name: lost placeholder {name}\n    s: lost placeholder %s\n    pct: lost placeholder %d\n    pct2: lost placeholder %s\n    pct3: lost placeholder %%\n✗ 9 placeholder mismatches, 6 translation faults\n"
  },
  "sarif": null
 }

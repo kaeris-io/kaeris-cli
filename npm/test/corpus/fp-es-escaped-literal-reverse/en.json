@@ -6,5 +6,6 @@
   "s": "%s files",
   "pct": "%d%% done",
   "pct2": "100%%s %s",
-  "pct3": "Save 50%% now"
+  "pct3": "Save 50%% now",
+  "pct4": "% of parent"
 }

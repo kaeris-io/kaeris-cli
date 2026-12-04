@@ -158,9 +158,16 @@ def test_json_literal_in_text_is_not_a_placeholder():
 
 
 def test_double_percent_is_a_literal_percent():
-    assert ph_issues("Save 50%% now", "Ahorra 50 % ahora") == []
-    assert ph_issues("Save 50% now", "Ahorra 50 %% ahora") == []
     assert ph_issues("%d%% done", "%d %% hecho") == []
+    assert ph_issues("%d percent left", "Quedan %d%%") == []
+    assert ph_issues("%s: 50%% off", "%s: 50 % de descuento") == []
+    assert ph_issues("%(n)s files, 100%% done", "%(n)s archivos, 100%% hecho") == []
+
+
+def test_double_percent_in_a_string_that_is_never_formatted_is_reported():
+    # gettext `no-python-format`: no printf token, so `%%` would show literally
+    assert ph_issues("% of parent", "%% del pare")
+    assert ph_issues("Save 50%% now", "Ahorra 50 % ahora")
 
 
 def test_real_lost_placeholders_are_still_reported():

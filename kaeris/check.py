@@ -108,12 +108,16 @@ def find_placeholders(text):
     spans = _brace_spans(masked)
     found.update(_brace_identity(masked[s:e]) for s, e in spans if not _is_object_literal(masked[s:e]))
     # 3) Mask brace regions too so percent scanning can't double-count them, and `%%`, the
-    #    printf escape of a literal percent sign (`50%%` reads "50%", `%%s` is not `%s`).
+    #    printf escape of a literal percent sign (`%d%%` reads "5%", `%%s` is not `%s`). `%%` is
+    #    read as that escape only when the string has another printf token, i.e. is plainly a
+    #    format string; otherwise it is kept as a token, so `% of total` -> `%% del total` in a
+    #    string that is never formatted (gettext `no-python-format`) is still reported.
     for s, e in spans:
         for i in range(s, e):
             chars[i] = " "
-    remainder = _DOUBLE_PERCENT_RE.sub("  ", "".join(chars))
-    found.update(_PERCENT_RE.findall(remainder))
+    raw = "".join(chars)
+    tokens = _PERCENT_RE.findall(_DOUBLE_PERCENT_RE.sub("  ", raw))
+    found.update(tokens if tokens else _PERCENT_RE.findall(raw))
     return found
 
 

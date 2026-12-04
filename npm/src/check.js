@@ -70,8 +70,12 @@ export function findPlaceholders(text) {
   const spans = braceSpans(masked);
   for (const [s, e] of spans) if (!isObjectLiteral(masked.slice(s, e))) found.add(braceIdentity(masked.slice(s, e)));
   for (const [s, e] of spans) mask(s, e);
-  // `%%` is the printf escape of a literal percent sign
-  for (const m of chars.join("").replace(/%%/g, "  ").matchAll(PERCENT_RE)) found.add(m[0]);
+  // `%%` is the printf escape of a literal percent sign, read so only when the string has
+  // another printf token (plainly a format string); otherwise `%%` stays a token.
+  const raw = chars.join("");
+  let tokens = [...raw.replace(/%%/g, "  ").matchAll(PERCENT_RE)];
+  if (!tokens.length) tokens = [...raw.matchAll(PERCENT_RE)];
+  for (const m of tokens) found.add(m[0]);
   return found;
 }
 
