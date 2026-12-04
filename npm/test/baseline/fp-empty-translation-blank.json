@@ -1,0 +1,37 @@
+{
+ "json": {
+  "code": 1,
+  "stdout": {
+   "ok": false,
+   "missing": {},
+   "extra": {},
+   "placeholder_issues": [
+    {
+     "lang": "eo",
+     "key": "other.title",
+     "missing": [
+      "{user}"
+     ],
+     "added": []
+    }
+   ],
+   "missing_files": [],
+   "faults": [],
+   "warnings": [
+    {
+     "lang": "eo",
+     "key": "other.title",
+     "severity": "warn",
+     "msg": "empty translation — the source has text"
+    }
+   ]
+  },
+  "stderr": ""
+ },
+ "human": {
+  "code": 1,
+  "stdout": "",
+  "stderr": "✗ eo: 1 placeholder mismatch(es):\n    other.title: missing ['{user}'], added -\n! eo: 1 warning(s):\n    other.title: empty translation — the source has text\n✗ 1 placeholder mismatch\n"
+ },
+ "sarif": null
+}

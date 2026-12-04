@@ -391,6 +391,32 @@ def plural_set_faults(source_flat, target_flat, missing, extra, lang):
     return _plural_set_faults(source_flat, target_flat, missing, extra, lang)
 
 
+_RUBY_VAR_RE = re.compile(r"%\{([\w\d_]+)\}")
+_INVENTED_RUBY_RE = re.compile(r"^invented placeholder %\{([\w\d_]+)\} \(not in source\)$")
+
+
+def _section_vars(source_flat):
+    """{section: Rails `%{name}` variables its source strings use}. A section is the key without
+    its last part (`pager.empty` -> `pager`)."""
+    out = {}
+    for key, val in source_flat.items():
+        if isinstance(val, str):
+            out.setdefault(key.rpartition(".")[0], set()).update(_RUBY_VAR_RE.findall(val))
+    return out
+
+
+def _sibling_vars(key, src_val, tgt_val, section_vars):
+    """The Rails `%{name}` variables the translation of `key` adds that its own source string lacks
+    but another source string of the same section uses. Rails passes one set of variables to a
+    whole section (`model:` to every pagination string), so a translation may name one its English
+    leaves out ("1 %{model}" for "1 entry"; study of 100 projects, 04.12, class (b)). Whether this
+    call passes it cannot be seen in the files: a warning, never silence."""
+    if not isinstance(src_val, str) or not isinstance(tgt_val, str):
+        return set()
+    added = set(_RUBY_VAR_RE.findall(tgt_val)) - set(_RUBY_VAR_RE.findall(src_val))
+    return added & section_vars.get(key.rpartition(".")[0], set())
+
+
 def check_locales(source_obj, langs, load_target, glossary=None, terms=None):
     """Run the check across every target language.
 
@@ -416,6 +442,7 @@ def check_locales(source_obj, langs, load_target, glossary=None, terms=None):
     """
     source_flat = flatten_all(source_obj)
     optional = getattr(source_obj, "count_optional", ())
+    section_vars = _section_vars(source_flat)
 
     result = {
         "ok": True,
@@ -459,6 +486,15 @@ def check_locales(source_obj, langs, load_target, glossary=None, terms=None):
                 result["warnings"].append({"lang": lang, "key": "", "msg": msg, "severity": "warn"})
         if extra:
             result["extra"][lang] = extra
+        kept = []
+        for issue in issues:
+            k = issue["key"]
+            sib = _sibling_vars(k, source_flat.get(source_twin(k, source_flat)), target_flat.get(k),
+                                section_vars)
+            added = [a for a in issue["added"] if a[1:-1] not in sib]
+            if issue["missing"] or added:
+                kept.append({**issue, "added": added})
+        issues = kept
         for issue in issues:
             result["placeholder_issues"].append({"lang": lang, **issue})
         if issues:
@@ -471,9 +507,17 @@ def check_locales(source_obj, langs, load_target, glossary=None, terms=None):
                 result["warnings"].append({"lang": lang, "key": key, "severity": "warn",
                                            "msg": "empty translation — the source has text"})
                 continue
+            sib = _sibling_vars(key, src_val, tgt_val, section_vars)
             for f in det.string_faults(src_val, tgt_val, lang, glossary) + \
                     gl.faults(src_val, tgt_val, lang, terms):
                 rec = {"lang": lang, "key": key, "msg": f["msg"]}
+                m = _INVENTED_RUBY_RE.match(f["msg"])
+                if m and m.group(1) in sib:
+                    section = key.rpartition(".")[0] or "(top level)"
+                    result["warnings"].append({**rec, "severity": "warn", "msg":
+                        f"placeholder %{{{m.group(1)}}} is not in the source string, but other "
+                        f"source strings of '{section}' use it: check that the code passes it here too"})
+                    continue
                 if f["severity"] == det.ERROR:
                     result["faults"].append({**rec, "severity": "error"})
                     result["ok"] = False

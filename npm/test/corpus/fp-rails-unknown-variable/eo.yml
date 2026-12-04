@@ -1,0 +1,7 @@
+eo:
+  pager:
+    empty: "Neniu %{model} trovita"
+    single: "Montras <b>1</b> %{count}"
+    all: "Montras <b>ĉiujn %{n}</b> erojn"
+  other:
+    title: "Saluton %{user}"

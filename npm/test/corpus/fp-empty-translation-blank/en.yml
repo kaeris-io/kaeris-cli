@@ -1,0 +1,7 @@
+en:
+  pager:
+    empty: "No %{model} found"
+    single: "Showing <b>1</b> entry"
+    all: "Showing <b>all %{n}</b> entries"
+  other:
+    title: "Hello %{user}"

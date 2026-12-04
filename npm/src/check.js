@@ -229,11 +229,38 @@ function pluralSetFaults(sourceFlat, targetFlat, missing, extra, lang) {
 
 const onlyText = (flat) => new Map([...flat].filter(([, v]) => typeof v === "string"));
 
+const RUBY_VAR_RE = rx("%\\{([\\w\\d_]+)\\}", "g");
+const INVENTED_RUBY_RE = rx("^invented placeholder %\\{([\\w\\d_]+)\\} \\(not in source\\)$");
+const sectionOf = (key) => (key.includes(".") ? key.slice(0, key.lastIndexOf(".")) : "");
+const rubyVars = (text) => new Set([...text.matchAll(RUBY_VAR_RE)].map((m) => m[1]));
+
+// {section: Rails `%{name}` variables its source strings use}. See _section_vars in kaeris/check.py.
+function sectionVars(sourceFlat) {
+  const out = new Map();
+  for (const [key, val] of sourceFlat) {
+    if (typeof val !== "string") continue;
+    const sec = sectionOf(key);
+    if (!out.has(sec)) out.set(sec, new Set());
+    for (const v of rubyVars(val)) out.get(sec).add(v);
+  }
+  return out;
+}
+
+// The `%{name}` variables the translation adds that its source string lacks but a source string
+// of the same section uses: a warning, not an error. See _sibling_vars in kaeris/check.py.
+function siblingVars(key, srcVal, tgtVal, secVars) {
+  if (typeof srcVal !== "string" || typeof tgtVal !== "string") return new Set();
+  const inSrc = rubyVars(srcVal);
+  const known = secVars.get(sectionOf(key)) ?? new Set();
+  return new Set([...rubyVars(tgtVal)].filter((v) => !inSrc.has(v) && known.has(v)));
+}
+
 // Run the check across every target language. `loadTarget(lang)` returns the parsed locale for
 // that language, or null if the file does not exist. Returns exactly what --json prints.
 export function checkLocales(sourceObj, langs, loadTarget, glossary = null) {
   const sourceFlat = flattenAll(sourceObj);
   const optional = sourceObj.countOptional ?? new Set();
+  const secVars = sectionVars(sourceFlat);
 
   const result = {
     ok: true,
@@ -264,7 +291,14 @@ export function checkLocales(sourceObj, langs, loadTarget, glossary = null) {
         result.ok = false;
       } else result.warnings.push({ ...rec, severity: "warn" });
     }
-    const [missingAll, extra, issues] = diffLocale(sourceFlat, targetFlat, pair, langOptional);
+    const [missingAll, extra, issuesAll] = diffLocale(sourceFlat, targetFlat, pair, langOptional);
+    const issues = [];
+    for (const issue of issuesAll) {
+      const twin = sourceTwin(issue.key, sourceFlat);
+      const sib = siblingVars(issue.key, twin === null ? undefined : sourceFlat.get(twin), targetFlat.get(issue.key), secVars);
+      const added = issue.added.filter((a) => !sib.has(a.slice(1, -1)));
+      if (issue.missing.length || added.length) issues.push({ ...issue, added });
+    }
     const [pluralFaults, missing, extraLeft] = pluralSetFaults(sourceFlat, targetFlat, missingAll, extra, lang);
     if (missing.length) {
       result.missing.set(lang, missing);
@@ -287,8 +321,15 @@ export function checkLocales(sourceObj, langs, loadTarget, glossary = null) {
           result.warnings.push({ lang, key, severity: "warn", msg: "empty translation — the source has text" });
           continue;
         }
+        const sib = siblingVars(key, srcVal, tgtVal, secVars);
         for (const f of det.stringFaults(srcVal, tgtVal, lang, glossary)) {
           const rec = { lang, key, msg: f.msg };
+          const m = INVENTED_RUBY_RE.exec(f.msg);
+          if (m && sib.has(m[1])) {
+            const section = sectionOf(key) || "(top level)";
+            result.warnings.push({ ...rec, severity: "warn", msg: `placeholder %{${m[1]}} is not in the source string, but other source strings of '${section}' use it: check that the code passes it here too` });
+            continue;
+          }
           if (f.severity === det.ERROR) {
             result.faults.push({ ...rec, severity: "error" });
             result.ok = false;

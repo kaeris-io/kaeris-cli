@@ -1,0 +1,37 @@
+{
+ "json": {
+  "code": 1,
+  "stdout": {
+   "ok": false,
+   "missing": {},
+   "extra": {},
+   "placeholder_issues": [
+    {
+     "lang": "eo",
+     "key": "pager.single",
+     "missing": [],
+     "added": [
+      "{count}"
+     ]
+    }
+   ],
+   "missing_files": [],
+   "faults": [
+    {
+     "lang": "eo",
+     "key": "pager.single",
+     "msg": "invented placeholder %{count} (not in source)",
+     "severity": "error"
+    }
+   ],
+   "warnings": []
+  },
+  "stderr": ""
+ },
+ "human": {
+  "code": 1,
+  "stdout": "",
+  "stderr": "✗ eo: 1 placeholder mismatch(es):\n    pager.single: missing -, added ['{count}']\n✗ eo: 1 translation fault(s):\n    pager.single: invented placeholder %{count} (not in source)\n✗ 1 placeholder mismatch, 1 translation fault\n"
+ },
+ "sarif": null
+}

@@ -448,7 +448,26 @@ case("fp-po-he-word-forms", {"en.po": FP_PLURAL.PO_SRC,
 case("fp-po-he-last-form-lost", {"en.po": FP_PLURAL.PO_SRC,
                                  "he.po": _FP_PO_HEAD + 'msgstr[0] "שנה"\nmsgstr[1] "שנתיים"\nmsgstr[2] "שנים"\n'},
      ["--source", "en.po", "--langs", "he"])
-case("pretty-keys-xcstrings",{"L.xcstrings": catalog({"cart": {"localizations": {"en": plural("%lld item", "%lld items"), "de": {}}}})},
+_FP_RAILS_EN = ('en:\n  pager:\n    empty: "No %{model} found"\n    single: "Showing <b>1</b> entry"\n'
+                '    all: "Showing <b>all %{n}</b> entries"\n  other:\n    title: "Hello %{user}"\n')
+
+
+def _fp_rails_eo(single, title="Saluton %{user}"):
+    return ('eo:\n  pager:\n    empty: "Neniu %{model} trovita"\n    single: "' + single + '"\n'
+            '    all: "Montras <b>ĉiujn %{n}</b> erojn"\n  other:\n    title: "' + title + '"\n')
+
+
+case("fp-rails-section-variable", {"en.yml": _FP_RAILS_EN, "eo.yml": _fp_rails_eo("Montras <b>1</b> %{model}")},
+     ["--source", "en.yml", "--langs", "eo"])
+case("fp-rails-unknown-variable", {"en.yml": _FP_RAILS_EN, "eo.yml": _fp_rails_eo("Montras <b>1</b> %{count}")},
+     ["--source", "en.yml", "--langs", "eo"])
+case("fp-rails-other-section-variable", {"en.yml": _FP_RAILS_EN, "eo.yml": _fp_rails_eo("Montras <b>1</b> %{user}")},
+     ["--source", "en.yml", "--langs", "eo"])
+case("fp-empty-translation-once", {"en.yml": _FP_RAILS_EN, "eo.yml": _fp_rails_eo("Montras <b>1</b> eron", "")},
+     ["--source", "en.yml", "--langs", "eo"])
+case("fp-empty-translation-blank", {"en.yml": _FP_RAILS_EN, "eo.yml": _fp_rails_eo("Montras <b>1</b> eron", "   ")},
+     ["--source", "en.yml", "--langs", "eo"])
+case("pretty-keys-xcstrings", {"L.xcstrings": catalog({"cart": {"localizations": {"en": plural("%lld item", "%lld items"), "de": {}}}})},
      ["--source", "L.xcstrings", "--langs", "de"])
 
 
