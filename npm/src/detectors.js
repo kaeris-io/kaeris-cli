@@ -267,6 +267,7 @@ function magnitudes(text) {
 // (check false positives, round 2, 04.12, item 7). Same length as `text`. `oneIs1`: the language's
 // `one` is the integer 1 alone, so a `one` arm of a `plural` without offset is the `=1` arm by
 // another name (item 5) and its 1 is blanked too.
+const EXACT_ONE_ARM_RE = /=1\s*\{/;
 function maskExactArmNumbers(text, oneIs1 = false) {
   if (!text.includes("{") || (!text.includes("=") && !(oneIs1 && text.includes("one")))) return text;
   const chars = text.split("");
@@ -375,7 +376,8 @@ function numericFaults(original, translated, lang = "") {
   // outside the arm is still seen. Where `one` is 1 alone, `one {1 utwór}` is that arm (item 5).
   const oneIs1 = ONE_IS_ONLY_1.has(base);
   const [trOwn] = extractNumbers(maskExactArmNumbers(translated, oneIs1));
-  const [srcOwn] = extractNumbers(maskExactArmNumbers(original, oneIs1));
+  // the source's `one {1 book}` answered by `=1 {1 livre}` is that arm as well (corpus, fr)
+  const [srcOwn] = extractNumbers(maskExactArmNumbers(original, oneIs1 || EXACT_ONE_ARM_RE.test(translated)));
   // Counter subtraction: what the translation has more of than the source
   const added = [...trOwn].filter(([k, v]) => v - srcOwn.get(k) > 0).map(([k]) => k).filter((k) => !spelled.has(k));
   for (const num of sorted(added)) faults.push(`number ${trDisp.get(num)} appears in the translation but not the source`);

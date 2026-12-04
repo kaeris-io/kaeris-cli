@@ -536,6 +536,12 @@ case("fp-de-number-beside-exact-arm", {"en.json": J({"a": "{n, plural, =1 {1 fil
                                                    "c": "{count, plural, =1{1 Element konnte nicht bearbeitet werden} other{{count} 1 Elemente konnten nicht bearbeitet werden}}",
                                                    "d": "{n, plural, =1 {1 Datei, 3 Ordner} other {# Dateien}}"})},
      ["--source", "en.json", "--langs", "de"])
+# round 2, corpus: the source's `one {1 book}` answered by `=1 {1 livre}` is that arm too
+case("fp-fr-source-one-for-exact-one", {"en.json": J({"a": "{count, plural, zero{No books} one{1 book read} other{{count} books read}}",
+                                                    "b": "{count, plural, one{1 book} other{{count} books on 2 shelves}}"}),
+                                        "fr.json": J({"a": "{count, plural, =0{Aucun livre lu} =1{1 livre lu} other{{count} livres lus}}",
+                                                    "b": "{count, plural, =1{1 livre} other{{count} livres}}"})},
+     ["--source", "en.json", "--langs", "fr"])
 case("pretty-keys-xcstrings", {"L.xcstrings": catalog({"cart": {"localizations": {"en": plural("%lld item", "%lld items"), "de": {}}}})},
      ["--source", "L.xcstrings", "--langs", "de"])
 
@@ -654,6 +660,9 @@ HAND = [
     ("{count, plural, =1{Failed to edit 1 item} other{Failed to edit {count} items}}", "{count, plural, =1{1 Element konnte nicht bearbeitet werden} other{{count} 1 Elemente konnten nicht bearbeitet werden}}", "de", None),
     ("{n, plural, =1 {1 file} other {# files}}", "{n, plural, =1 {1 Datei, 3 Ordner} other {# Dateien}}", "de", None),
     ("{n, plural, =1 {1 song} other {# songs}}", "{n, plural, one {1 песня} few {# песни} many {# песен} other {# песни}}", "ru", None),
+    # the source's `one {1 book}` answered by `=1 {1 livre}` (corpus, fr)
+    ("{count, plural, zero{No books} one{1 book read} other{{count} books read}}", "{count, plural, =0{Aucun livre lu} =1{1 livre lu} other{{count} livres lus}}", "fr", None),
+    ("{count, plural, one{1 book} other{{count} books on 2 shelves}}", "{count, plural, =1{1 livre} other{{count} livres}}", "fr", None),
 ]
 WORDS = {
     "de": ["Speichern", "Abbrechen", "Datei", "Einstellungen", "Willkommen", "Sie", "du", "dein", "Ihnen", "Konto", "löschen", "Weiter"],

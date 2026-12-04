@@ -129,6 +129,17 @@ def test_one_arm_answering_exact_one_keeps_its_digit_where_one_is_only_1():
     assert any("number 1 appears" in m for m in r), r
 
 
+def test_source_one_arm_answered_by_an_exact_one_arm_keeps_its_digit():
+    # Corpus (fr): the source's `one {1 book}` is answered by `=1 {1 livre}`; both 1s are the
+    # arm's own number, though fr `one` is not 1 alone.
+    src = "{count, plural, zero{No books read} one{1 book read} other{{count} books read} }"
+    assert numbers(src, "{count, plural, =0{Aucun livre lu} =1{1 livre lu} other{{count} livres lus} }", "fr") == []
+    # a number really lost beside it is still reported
+    r = numbers("{count, plural, one{1 book} other{{count} books on 2 shelves}}",
+                "{count, plural, =1{1 livre} other{{count} livres}}", "fr")
+    assert any("number 2" in m for m in r), r
+
+
 # 4. escaped or literal text is not a placeholder ----------------------------------------------
 def ph_issues(src, tgt, lang="es"):
     return C.check_locales({"a": src}, [lang], lambda _l: {"a": tgt})["placeholder_issues"]

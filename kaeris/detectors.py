@@ -312,6 +312,9 @@ def _magnitudes(text: str) -> str:
                                    10**6 if m.group("m") else 10**3), text)
 
 
+_EXACT_ONE_ARM_RE = re.compile(r"=1\s*\{")
+
+
 def _mask_exact_arm_numbers(text: str, one_is_1: bool = False) -> str:
     """`text` with the label of every ICU exact arm `=N {…}` blanked, and with the number N
     blanked inside that arm: `=1 {1 Datei}` says the one case it is the arm of, so it is not a
@@ -498,9 +501,12 @@ def _numeric_faults(original: str, translated: str, lang: str = "") -> list[str]
     # invented or dropped (round 2, 04.12, item 7). Both sides are read without those digits, so
     # an N added or lost OUTSIDE the arm is still seen when the other side's arm has N as well.
     # Where `one` is the integer 1 alone, `one {1 utwór}` is that arm too (item 5).
+    # The source's `one {1 book}` answered by the translation's `=1 {1 livre}` is that arm as well,
+    # whatever the target's `one` covers (corpus, fr).
     one_is_1 = base in _ONE_IS_ONLY_1
     tr_own = _extract_numbers(_mask_exact_arm_numbers(translated, one_is_1))[0]
-    src_own = _extract_numbers(_mask_exact_arm_numbers(original, one_is_1))[0]
+    src_own = _extract_numbers(_mask_exact_arm_numbers(
+        original, one_is_1 or bool(_EXACT_ONE_ARM_RE.search(translated))))[0]
     for num in sorted(set(tr_own - src_own) - spelled):
         faults.append(f"number {tr_disp[num]} appears in the translation but not the source")
     if tr:                                   # skip when the translation spelled every number out

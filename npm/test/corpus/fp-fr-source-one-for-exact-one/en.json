@@ -1,0 +1,4 @@
+{
+  "a": "{count, plural, zero{No books} one{1 book read} other{{count} books read}}",
+  "b": "{count, plural, one{1 book} other{{count} books on 2 shelves}}"
+}

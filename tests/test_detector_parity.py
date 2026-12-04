@@ -155,6 +155,9 @@ CORPUS += [
      "{count, plural, =1{1 Element konnte nicht bearbeitet werden} other{{count} 1 Elemente konnten nicht bearbeitet werden}}", "de"),
     ("{n, plural, =1 {1 file} other {# files}}", "{n, plural, =1 {1 Datei, 3 Ordner} other {# Dateien}}", "de"),
     ("{n, plural, =1 {1 song} other {# songs}}", "{n, plural, one {1 песня} few {# песни} many {# песен} other {# песни}}", "ru"),
+    ("{count, plural, zero{No books} one{1 book read} other{{count} books read}}",
+     "{count, plural, =0{Aucun livre lu} =1{1 livre lu} other{{count} livres lus}}", "fr"),
+    ("{count, plural, one{1 book} other{{count} books on 2 shelves}}", "{count, plural, =1{1 livre} other{{count} livres}}", "fr"),
 ]
 
 GLOSSARY = ["KAERIS"]

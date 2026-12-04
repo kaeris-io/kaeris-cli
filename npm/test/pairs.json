@@ -1746,6 +1746,25 @@
    ]
   },
   {
+   "src": "{count, plural, zero{No books} one{1 book read} other{{count} books read}}",
+   "tgt": "{count, plural, =0{Aucun livre lu} =1{1 livre lu} other{{count} livres lus}}",
+   "lang": "fr",
+   "glossary": null,
+   "expect": []
+  },
+  {
+   "src": "{count, plural, one{1 book} other{{count} books on 2 shelves}}",
+   "tgt": "{count, plural, =1{1 livre} other{{count} livres}}",
+   "lang": "fr",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "number 2 from the source is missing or changed in the translation"
+    }
+   ]
+  },
+  {
    "src": "Line one\nLine two",
    "tgt": "Line one\nLine two",
    "lang": "de",
