@@ -1404,6 +1404,172 @@
    ]
   },
   {
+   "src": "{count, plural, one {{count} file} other {{count} files}}",
+   "tgt": "{count, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {{count} ملفات} many {{count} ملفا} other {{count} ملف}}",
+   "lang": "ar",
+   "glossary": null,
+   "expect": []
+  },
+  {
+   "src": "{count, plural, one {{count} file} other {{count} files}}",
+   "tgt": "{count, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {ملفات} many {{count} ملفا} other {{count} ملف}}",
+   "lang": "ar",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "placeholder {count} is missing from some plural/select arms (1× in the thinnest arm vs 2× in the source)"
+    }
+   ]
+  },
+  {
+   "src": "{count, plural, one {{count} file} other {{count} files}}",
+   "tgt": "{count, plural, one {קובץ אחד} two {שני קבצים} other {{count} קבצים}}",
+   "lang": "he",
+   "glossary": null,
+   "expect": []
+  },
+  {
+   "src": "{count, plural, one {{count} file} other {{count} files}}",
+   "tgt": "{count, plural, one {файл} few {{count} файла} many {{count} файлов} other {{count} файла}}",
+   "lang": "ru",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "placeholder {count} is missing from some plural/select arms (1× in the thinnest arm vs 2× in the source)"
+    }
+   ]
+  },
+  {
+   "src": "{count, plural, one {{count} file in {folder}} other {{count} files in {folder}}}",
+   "tgt": "{count, plural, one {קובץ אחד} two {שני קבצים ב-{folder}} other {{count} קבצים ב-{folder}}}",
+   "lang": "he",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "placeholder {folder} is missing from some plural/select arms (0× in the thinnest arm vs 1× in the source)"
+    }
+   ]
+  },
+  {
+   "src": "{enabled} of {total} tasks on",
+   "tgt": "{total, plural, =0{{total} tarefas} =1{1 tarefa} other{{total} tarefas}} · {enabled, plural, =0{{enabled} ligadas} =1{1 ligada} other{{enabled} ligadas}}",
+   "lang": "pt",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "number 0 appears in the translation but not the source"
+    },
+    {
+     "severity": "error",
+     "msg": "number 1 appears in the translation but not the source"
+    },
+    {
+     "severity": "error",
+     "msg": "not a translation — the model answered the string instead of translating it"
+    }
+   ]
+  },
+  {
+   "src": "{count, plural, one {# file} other {# files}}",
+   "tgt": "{count, plural, one {# Datei} other {# Dateien}} {count}",
+   "lang": "de",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "placeholder {count} appears 2× vs 1× in source (duplicated)"
+    }
+   ]
+  },
+  {
+   "src": "{n} of {total} tasks on",
+   "tgt": "{n} von {total, plural, one {{total} Aufgabe} other {{total} {total} Aufgaben}}",
+   "lang": "de",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "placeholder {total} appears 2× vs 1× in source (duplicated)"
+    }
+   ]
+  },
+  {
+   "src": "{n, plural, =0 {no events} =1 {one event} other {{n} events}}",
+   "tgt": "{n, plural, =0 {没有事件} other {{n} 个事件}}",
+   "lang": "zh",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "number 1 from the source is missing or changed in the translation"
+    }
+   ]
+  },
+  {
+   "src": "{n, plural, =0 {no events} =1 {one event} other {{n} events}}",
+   "tgt": "{n, plural, =0 {イベントなし} other {{n} 件のイベント}}",
+   "lang": "ja",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "number 1 from the source is missing or changed in the translation"
+    }
+   ]
+  },
+  {
+   "src": "{n, plural, =0 {no events} =1 {one event} other {{n} events}}",
+   "tgt": "{n, plural, =0 {이벤트 없음} other {이벤트 {n}개}}",
+   "lang": "ko",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "number 1 from the source is missing or changed in the translation"
+    }
+   ]
+  },
+  {
+   "src": "{n, plural, =0 {no events} =1 {one event} other {{n} events}}",
+   "tgt": "{n, plural, =0 {keine Termine} other {{n} Termine}}",
+   "lang": "de",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "number 1 from the source is missing or changed in the translation"
+    },
+    {
+     "severity": "warn",
+     "msg": "ICU plural is missing the one form(s) de requires"
+    },
+    {
+     "severity": "error",
+     "msg": "ICU exact-match branch =1 {…} was dropped in the translation"
+    }
+   ]
+  },
+  {
+   "src": "{n, plural, =0 {no events} =1 {one event} other {{n} events}}",
+   "tgt": "{n, plural, =1 {一个事件} other {{n} 个事件}}",
+   "lang": "zh",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "number 0 from the source is missing or changed in the translation"
+    },
+    {
+     "severity": "error",
+     "msg": "ICU exact-match branch =0 {…} was dropped in the translation"
+    }
+   ]
+  },
+  {
    "src": "Line one\nLine two",
    "tgt": "Line one\nLine two",
    "lang": "de",

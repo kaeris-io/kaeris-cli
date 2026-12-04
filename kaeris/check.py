@@ -118,6 +118,26 @@ def source_twin(key, source_flat):
     return twin if twin != key and twin in source_flat else None
 
 
+_SPEC_ANY_RE = re.compile(r"%(?:\d+\$)?[-+ #0]*[\d.*]*(?:hh|h|ll|l|q|L|z|t|j)?[@dioupxXeEfgGcsSaAn]")
+_NAMED_INT_RE = re.compile(r"%\([\w\d_]+\)[-+ #0]*\d*[diouxX]")
+_NAMED_ANY_RE = re.compile(r"%\([\w\d_]+\)[-+ #0]*\d*(?:\.\d+)?[a-zA-Z]")
+
+
+def _lone_count(text):
+    """formats.lone_count_to_hash, plus Python's named integer (`%(num)d years`, Django): when it
+    is the only specifier of the form, the form may name its one number in words (a Hebrew
+    msgstr[1] "שנתיים" is "two years"). Study of 100 projects, 04.12."""
+    out = lone_count_to_hash(text)
+    if out != text:
+        return out
+    named = list(_NAMED_ANY_RE.finditer(text))
+    if len(named) == 1 and _NAMED_INT_RE.fullmatch(named[0].group(0)) \
+            and not _SPEC_ANY_RE.search(_NAMED_ANY_RE.sub("", text)):
+        m = named[0]
+        return text[:m.start()] + "#" + text[m.end():]
+    return text
+
+
 def _pairs(source_flat, target_flat, optional=()):
     """(key, source value, target value) for every key both sides have, in the source's order,
     then the extra plural forms the target has. For the keys in `optional` (a .po singular
@@ -126,14 +146,14 @@ def _pairs(source_flat, target_flat, optional=()):
         if key in target_flat:
             tgt_val = target_flat[key]
             if key in optional and isinstance(src_val, str) and isinstance(tgt_val, str):
-                src_val, tgt_val = lone_count_to_hash(src_val), lone_count_to_hash(tgt_val)
+                src_val, tgt_val = _lone_count(src_val), _lone_count(tgt_val)
             yield key, src_val, tgt_val
     for key, tgt_val in target_flat.items():
         twin = source_twin(key, source_flat)
         if twin is not None and twin != key:
             src_val = source_flat[twin]
             if key in optional and isinstance(src_val, str) and isinstance(tgt_val, str):
-                src_val, tgt_val = lone_count_to_hash(src_val), lone_count_to_hash(tgt_val)
+                src_val, tgt_val = _lone_count(src_val), _lone_count(tgt_val)
             yield key, src_val, tgt_val
 
 

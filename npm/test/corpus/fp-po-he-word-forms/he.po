@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Language: he\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 && n % 1 == 0) ? 0 : (n == 2 && n % 1 == 0) ? 1: 2;\n"
+
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "שנה"
+msgstr[1] "שנתיים"
+msgstr[2] "%(num)d שנים"

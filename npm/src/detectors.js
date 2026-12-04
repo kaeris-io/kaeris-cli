@@ -102,10 +102,14 @@ function counterAdd(a, b) {
 }
 
 // How many times a placeholder can appear in the RENDERED string: [most, fewest].
-function placeholderArity(text, depth = 0) {
+// The argument of a plural block counts once for the most (its `{n}` in the chosen arm is that
+// rendering), and an arm CLDR gives one number in `lang` (WORD_FORMS) may leave it out. See
+// _placeholder_arity in kaeris/detectors.py.
+function placeholderArity(text, depth = 0, lang = "") {
   const outside = [];
   const armMax = new Counter();
   const armMin = new Counter();
+  const words = WORD_FORMS.get((lang || "").replace(/_/g, "-").split("-")[0].toLowerCase()) ?? new Set();
   let pos = 0;
   for (const [bs, be] of braceSpans(text)) {
     const seg = text.slice(bs, be);
@@ -114,18 +118,29 @@ function placeholderArity(text, depth = 0) {
     outside.push(text.slice(pos, bs));
     pos = be;
     const v = ICU_SELECTOR_VAR_RE.exec(seg);
-    if (v) outside.push("{" + v[1] + "}");
+    const arg = v ? "{" + v[1] + "}" : null;
+    if (arg) outside.push(arg);
+    const counted = head[1] !== "select";
     const body = seg.slice(head[0].length, -1);
     const perArm = [];
     if (depth < MAX_ICU_DEPTH) {
-      for (const [as, ae] of braceSpans(body)) perArm.push(placeholderArity(body.slice(as + 1, ae - 1), depth + 1));
+      for (const [as, ae] of braceSpans(body)) {
+        perArm.push([armLabel(body, as), ...placeholderArity(body.slice(as + 1, ae - 1), depth + 1, lang)]);
+      }
     }
     if (perArm.length) {
       const keys = new Set();
-      for (const [mx] of perArm) for (const k of mx.keys()) keys.add(k);
+      for (const [, mx] of perArm) for (const k of mx.keys()) keys.add(k);
       for (const k of keys) {
-        armMax.add(k, Math.max(...perArm.map(([mx]) => mx.get(k))));
-        armMin.add(k, Math.min(...perArm.map(([, mn]) => mn.get(k))));
+        let most = Math.max(...perArm.map(([, mx]) => mx.get(k)));
+        let arms = perArm;
+        if (counted && k === arg) {
+          most = Math.max(most - 1, 0);
+          const named = perArm.filter(([label]) => !words.has(label));
+          if (named.length) arms = named;
+        }
+        armMax.add(k, most);
+        armMin.add(k, Math.min(...arms.map(([, , mn]) => mn.get(k))));
       }
     }
   }
@@ -164,9 +179,9 @@ function pipeArity(parts) {
 }
 
 // An invented placeholder, or one used a different number of times.
-function placeholderTypeFaults(original, translated) {
+function placeholderTypeFaults(original, translated, lang = "") {
   let [srcMax, srcMin] = placeholderArity(original);
-  let [trMax, trMin] = placeholderArity(translated);
+  let [trMax, trMin] = placeholderArity(translated, 0, lang);
   const srcParts = pipeParts(original);
   if (srcParts) {
     srcMax = pipeArity(srcParts);
@@ -430,6 +445,12 @@ function lineBreakFaults(original, translated, softBreaks = false) {
 export const CLDR_REQUIRED = new Map(Object.entries(T.CLDR_REQUIRED).map(([k, v]) => [k, new Set(v)]));
 // Languages with `other` as their only plural form: `one` is not owed by their translation.
 export const NO_SINGULAR = new Set(T.NO_SINGULAR);
+// Plural arms CLDR gives exactly one integer: the number may be said in words. See _WORD_FORMS.
+const WORD_FORMS = new Map([
+  ["ar", new Set(["zero", "one", "two"])],
+  ["he", new Set(["one", "two"])],
+  ["iw", new Set(["one", "two"])],
+]);
 // Languages whose CLDR rules have a `one` category: only these owe `one` (not yue, not an unknown code).
 export const HAS_ONE = new Set(T.HAS_ONE);
 // Languages whose plurals the published 0.2.43 already failed on a missing form (variant B).
@@ -538,7 +559,11 @@ export function icuFindings(original, translated, lang) {
   const union = (sets) => new Set(sets.flatMap((s) => [...s]));
   const srcEx = union(exactsOf(src));
   const trEx = union(exactsOf(tr));
-  for (const ex of sorted(setDiff(srcEx, trEx))) faults.push([`ICU exact-match branch ${ex} {…} was dropped in the translation`, "error"]);
+  for (const ex of sorted(setDiff(srcEx, trEx))) {
+    // A language without a singular says "1" with its `other` arm: `=1` has nothing to carry over.
+    if (ex === "=1" && NO_SINGULAR.has(base)) continue;
+    faults.push([`ICU exact-match branch ${ex} {…} was dropped in the translation`, "error"]);
+  }
   return faults;
 }
 
@@ -820,7 +845,7 @@ export function stringFaults(src, tgt, lang, glossary = null) {
     return out;
   }
   for (const ph of lostPlaceholders(src, tgt)) out.push({ severity: ERROR, msg: `lost placeholder ${ph}` });
-  for (const msg of placeholderTypeFaults(src, tgt)) out.push({ severity: ERROR, msg });
+  for (const msg of placeholderTypeFaults(src, tgt, lang)) out.push({ severity: ERROR, msg });
   for (const msg of numericFaults(src, tgt, lang)) out.push({ severity: ERROR, msg });
   for (const msg of entityFaults(src, tgt)) out.push({ severity: ERROR, msg });
   for (const msg of currencyFaults(src, tgt)) out.push({ severity: ERROR, msg });

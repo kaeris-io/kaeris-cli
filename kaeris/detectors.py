@@ -117,7 +117,8 @@ def _find_placeholders(text: str) -> set[str]:
 def _lost_placeholders(original: str, translated: str) -> list[str]:
     return sorted(_find_placeholders(original) - _find_placeholders(translated))
 
-def _placeholder_arity(text: str, _depth: int = 0) -> tuple[collections.Counter, collections.Counter]:
+def _placeholder_arity(text: str, _depth: int = 0,
+                       lang: str = "") -> tuple[collections.Counter, collections.Counter]:
     """How many times a placeholder can appear in the RENDERED string — (most, fewest).
 
     ICU arms are alternatives: exactly one is chosen at runtime, so a placeholder used once
@@ -132,10 +133,17 @@ def _placeholder_arity(text: str, _depth: int = 0) -> tuple[collections.Counter,
     So: count outside the ICU blocks normally, and inside take the max across arms (for
     duplication) and the min (for a drop inside SOME arm, which is a real bug — that arm
     renders without the value). Nested blocks recurse.
+
+    The argument of a plural block is the number its arms show: `{n}` written in the chosen
+    arm IS that rendering, so for the most it counts once, not argument + arm (a plain
+    "{enabled} on" translated as `{enabled, plural, =1{1 on} other{{enabled} on}}` is not a
+    duplicate; study of 100 projects, 04.12). For the fewest, an arm that CLDR gives exactly one
+    number in `lang` (_WORD_FORMS: Arabic "two" = 2) may name the number in words.
     """
     outside: list[str] = []
     arm_max: collections.Counter = collections.Counter()
     arm_min: collections.Counter = collections.Counter()
+    words = _WORD_FORMS.get((lang or "").replace("_", "-").split("-")[0].lower(), ())
     pos = 0
     for bs, be in _brace_spans(text):
         seg = text[bs:be]
@@ -145,19 +153,26 @@ def _placeholder_arity(text: str, _depth: int = 0) -> tuple[collections.Counter,
         outside.append(text[pos:bs])
         pos = be
         var = _ICU_SELECTOR_VAR_RE.match(seg)
-        if var:
-            outside.append("{" + var.group(1) + "}")   # the argument renders once
+        arg = "{" + var.group(1) + "}" if var else None
+        if arg:
+            outside.append(arg)                         # the argument renders once
+        counted = head.group(1) != "select"             # plural / selectordinal: arms show the number
         body = seg[head.end():-1]
         per_arm = []
         if _depth < _MAX_ICU_DEPTH:
             for as_, ae in _brace_spans(body):
-                mx, mn = _placeholder_arity(body[as_ + 1:ae - 1], _depth + 1)
-                per_arm.append((mx, mn))
+                mx, mn = _placeholder_arity(body[as_ + 1:ae - 1], _depth + 1, lang)
+                per_arm.append((_arm_label(body, as_), mx, mn))
         if per_arm:
-            keys = set().union(*[set(mx) for mx, _ in per_arm])
+            keys = set().union(*[set(mx) for _, mx, _ in per_arm])
             for k in keys:
-                arm_max[k] += max(mx.get(k, 0) for mx, _ in per_arm)
-                arm_min[k] += min(mn.get(k, 0) for _, mn in per_arm)
+                most = max(mx.get(k, 0) for _, mx, _ in per_arm)
+                arms = per_arm
+                if counted and k == arg:
+                    most = max(most - 1, 0)
+                    arms = [a for a in per_arm if a[0] not in words] or per_arm
+                arm_max[k] += most
+                arm_min[k] += min(mn.get(k, 0) for _, _, mn in arms)
     outside.append(text[pos:])
     flat = collections.Counter(_PH_RE.findall(" ".join(outside)))
     return flat + arm_max, flat + arm_min
@@ -192,7 +207,7 @@ def _pipe_arity(parts: list[str]) -> collections.Counter:
     return best
 
 
-def _placeholder_type_faults(original: str, translated: str) -> list[str]:
+def _placeholder_type_faults(original: str, translated: str, lang: str = "") -> list[str]:
     """Deterministic placeholder faults a SET-based check (_lost_placeholders) cannot express:
       1. a placeholder the model INVENTED — present in the translation, absent from the
          source. A hallucinated arg that crashes or misformats at runtime. A `%s` that became
@@ -203,7 +218,7 @@ def _placeholder_type_faults(original: str, translated: str) -> list[str]:
     Single drops (N→0 for a once-used placeholder) are left to _lost_placeholders so the two
     checks don't double-report."""
     src_max, src_min = _placeholder_arity(original)
-    tr_max, tr_min = _placeholder_arity(translated)
+    tr_max, tr_min = _placeholder_arity(translated, lang=lang)   # word forms are the target's
     src_parts = _pipe_parts(original)
     if src_parts:
         # A pipe plural: forms are alternatives, and a form may leave the count out on purpose
@@ -762,6 +777,12 @@ _CLDR_REQUIRED: dict[str, set[str]] = {
 # same set as backend/translator.py, checked against CLDR there.
 _NO_SINGULAR = {"ja", "zh", "ko", "vi", "th", "id", "ms", "km", "lo", "my", "yo", "ig", "jv", "su",
                 "yue"}
+# Plural arms CLDR gives exactly ONE integer in the language, so the translation may name the
+# number in words and leave the placeholder out: Arabic zero/one/two (0, 1, 2), Hebrew one/two
+# ("שנתיים" is "two years"). Russian `one` is 1, 21, 31… and must keep the number. Kept to the
+# two languages the study of 100 projects (04.12) found; iw is Hebrew's legacy code.
+_WORD_FORMS = {"ar": frozenset({"zero", "one", "two"}), "he": frozenset({"one", "two"}),
+               "iw": frozenset({"one", "two"})}
 # The base languages whose CLDR cardinal rules have a `one` category: only these owe `one` in an
 # ICU plural. A language CLDR gives `other` alone (Cantonese) and a code CLDR has no rules for
 # (`xx`) owe nothing, so --strict does not fail on a form nobody can name (critic 4, 19.11).
@@ -932,6 +953,10 @@ def _icu_findings(original: str, translated: str, lang: str) -> list[tuple[str, 
     src_ex = set().union(*se) if se else set()
     tr_ex = set().union(*te) if te else set()
     for ex in sorted(src_ex - tr_ex):
+        # A language without a singular (zh/ja/ko…) says "1 个事件" with its `other` arm: an
+        # English `=1 {one event}` has nothing to carry over (study of 100 projects, 04.12).
+        if ex == "=1" and base in _NO_SINGULAR:
+            continue
         faults.append((f"ICU exact-match branch {ex} {{…}} was dropped in the translation", "error"))
     return faults
 
@@ -1485,7 +1510,7 @@ def string_faults(src, tgt, lang, glossary=None):
         return out
     for ph in _lost_placeholders(src, tgt):
         out.append({"severity": ERROR, "msg": f"lost placeholder {ph}"})
-    for msg in _placeholder_type_faults(src, tgt):
+    for msg in _placeholder_type_faults(src, tgt, lang):
         out.append({"severity": ERROR, "msg": msg})
     for msg in _numeric_faults(src, tgt, lang):
         out.append({"severity": ERROR, "msg": msg})

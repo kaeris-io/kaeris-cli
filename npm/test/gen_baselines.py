@@ -440,7 +440,15 @@ case("prefixed-underscore-arb", {"l10n/app_en.arb": '{"a": "Hello {name}"}', "l1
      ["--source", "l10n/app_en.arb", "--langs", "pt-BR"])
 case("empty-source-text-as-key", {"en.json": '{"{{name}} exists": ""}', "zh-CN.json": '{"{{name}} exists": "{{name}}已存在"}'},
      ["--source", "en.json", "--langs", "zh-CN"])
-case("pretty-keys-xcstrings", {"L.xcstrings": catalog({"cart": {"localizations": {"en": plural("%lld item", "%lld items"), "de": {}}}})},
+FP_PLURAL = _load("check_fp_plural", os.path.join(ROOT, "tests", "test_check_fp_plural.py"))
+_FP_PO_HEAD = 'msgid ""\nmsgstr ""\n' + FP_PLURAL.HE_HEADER + '\nmsgid "%(num)d year"\nmsgid_plural "%(num)d years"\n'
+case("fp-po-he-word-forms", {"en.po": FP_PLURAL.PO_SRC,
+                             "he.po": _FP_PO_HEAD + 'msgstr[0] "שנה"\nmsgstr[1] "שנתיים"\nmsgstr[2] "%(num)d שנים"\n'},
+     ["--source", "en.po", "--langs", "he"])
+case("fp-po-he-last-form-lost", {"en.po": FP_PLURAL.PO_SRC,
+                                 "he.po": _FP_PO_HEAD + 'msgstr[0] "שנה"\nmsgstr[1] "שנתיים"\nmsgstr[2] "שנים"\n'},
+     ["--source", "en.po", "--langs", "he"])
+case("pretty-keys-xcstrings",{"L.xcstrings": catalog({"cart": {"localizations": {"en": plural("%lld item", "%lld items"), "de": {}}}})},
      ["--source", "L.xcstrings", "--langs", "de"])
 
 
@@ -516,6 +524,26 @@ HAND = [
     ("{n, plural, =0 {none} other {some}}", "{n, plural, =0 {brak}}", "pl", None),
     ("{n, plural, =0 {a} one {# b} other {# c}} {m, plural, one {# d} other {# e}}",
      "{n, plural, =0 {a} other {# c}} {m, plural, one {# d} other {# e}}", "cs", None),
+    # study of 100 projects (04.12), class (a): word forms, per-branch counts, =1 without a singular
+    ("{count, plural, one {{count} file} other {{count} files}}",
+     "{count, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {{count} ملفات} many {{count} ملفا} other {{count} ملف}}", "ar", None),
+    ("{count, plural, one {{count} file} other {{count} files}}",
+     "{count, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {ملفات} many {{count} ملفا} other {{count} ملف}}", "ar", None),
+    ("{count, plural, one {{count} file} other {{count} files}}",
+     "{count, plural, one {קובץ אחד} two {שני קבצים} other {{count} קבצים}}", "he", None),
+    ("{count, plural, one {{count} file} other {{count} files}}",
+     "{count, plural, one {файл} few {{count} файла} many {{count} файлов} other {{count} файла}}", "ru", None),
+    ("{count, plural, one {{count} file in {folder}} other {{count} files in {folder}}}",
+     "{count, plural, one {קובץ אחד} two {שני קבצים ב-{folder}} other {{count} קבצים ב-{folder}}}", "he", None),
+    ("{enabled} of {total} tasks on",
+     "{total, plural, =0{{total} tarefas} =1{1 tarefa} other{{total} tarefas}} · {enabled, plural, =0{{enabled} ligadas} =1{1 ligada} other{{enabled} ligadas}}", "pt", None),
+    ("{count, plural, one {# file} other {# files}}", "{count, plural, one {# Datei} other {# Dateien}} {count}", "de", None),
+    ("{n} of {total} tasks on", "{n} von {total, plural, one {{total} Aufgabe} other {{total} {total} Aufgaben}}", "de", None),
+    ("{n, plural, =0 {no events} =1 {one event} other {{n} events}}", "{n, plural, =0 {没有事件} other {{n} 个事件}}", "zh", None),
+    ("{n, plural, =0 {no events} =1 {one event} other {{n} events}}", "{n, plural, =0 {イベントなし} other {{n} 件のイベント}}", "ja", None),
+    ("{n, plural, =0 {no events} =1 {one event} other {{n} events}}", "{n, plural, =0 {이벤트 없음} other {이벤트 {n}개}}", "ko", None),
+    ("{n, plural, =0 {no events} =1 {one event} other {{n} events}}", "{n, plural, =0 {keine Termine} other {{n} Termine}}", "de", None),
+    ("{n, plural, =0 {no events} =1 {one event} other {{n} events}}", "{n, plural, =1 {一个事件} other {{n} 个事件}}", "zh", None),
 ]
 WORDS = {
     "de": ["Speichern", "Abbrechen", "Datei", "Einstellungen", "Willkommen", "Sie", "du", "dein", "Ihnen", "Konto", "löschen", "Weiter"],

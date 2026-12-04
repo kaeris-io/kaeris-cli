@@ -79,6 +79,23 @@ function sourceTwin(key, sourceFlat) {
   return twin !== key && sourceFlat.has(twin) ? twin : null;
 }
 
+const SPEC_ANY_RE = rx("%(?:\\d+\\$)?[-+ #0]*[\\d.*]*(?:hh|h|ll|l|q|L|z|t|j)?[@dioupxXeEfgGcsSaAn]");
+const NAMED_INT_RE = rx("^%\\([\\w\\d_]+\\)[-+ #0]*\\d*[diouxX]$");
+const NAMED_ANY_RE = rx("%\\([\\w\\d_]+\\)[-+ #0]*\\d*(?:\\.\\d+)?[a-zA-Z]", "g");
+
+// loneCountToHash, plus Python's named integer (`%(num)d years`) when it is the only specifier:
+// the form may name its one number in words. See _lone_count in kaeris/check.py.
+function loneCount(text) {
+  const out = loneCountToHash(text);
+  if (out !== text) return out;
+  const named = [...text.matchAll(NAMED_ANY_RE)];
+  if (named.length === 1 && NAMED_INT_RE.test(named[0][0]) && !SPEC_ANY_RE.test(text.replace(NAMED_ANY_RE, ""))) {
+    const m = named[0];
+    return text.slice(0, m.index) + "#" + text.slice(m.index + m[0].length);
+  }
+  return text;
+}
+
 // [key, source value, target value] for every key both sides have, in the source's order, then
 // the extra plural forms the target has.
 function* pairs(sourceFlat, targetFlat, optional = new Set()) {
@@ -87,8 +104,8 @@ function* pairs(sourceFlat, targetFlat, optional = new Set()) {
       let srcVal = srcVal0;
       let tgtVal = targetFlat.get(key);
       if (optional.has(key) && typeof srcVal === "string" && typeof tgtVal === "string") {
-        srcVal = loneCountToHash(srcVal);
-        tgtVal = loneCountToHash(tgtVal);
+        srcVal = loneCount(srcVal);
+        tgtVal = loneCount(tgtVal);
       }
       yield [key, srcVal, tgtVal];
     }
@@ -99,8 +116,8 @@ function* pairs(sourceFlat, targetFlat, optional = new Set()) {
       let srcVal = sourceFlat.get(twin);
       let tgtVal = tgtVal0;
       if (optional.has(key) && typeof srcVal === "string" && typeof tgtVal === "string") {
-        srcVal = loneCountToHash(srcVal);
-        tgtVal = loneCountToHash(tgtVal);
+        srcVal = loneCount(srcVal);
+        tgtVal = loneCount(tgtVal);
       }
       yield [key, srcVal, tgtVal];
     }
