@@ -1,0 +1,4 @@
+{
+  "a": "{n, plural, =1 {a file} other {# files}}",
+  "b": "{n, plural, =2 {a pair} other {# items}}"
+}

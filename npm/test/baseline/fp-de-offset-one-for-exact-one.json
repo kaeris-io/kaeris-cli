@@ -11,12 +11,6 @@
     {
      "lang": "de",
      "key": "a",
-     "msg": "number 1 from the source is missing or changed in the translation",
-     "severity": "error"
-    },
-    {
-     "lang": "de",
-     "key": "a",
      "msg": "ICU exact-match branch =1 {…} was dropped in the translation",
      "severity": "error"
     }
@@ -28,7 +22,7 @@
  "human": {
   "code": 1,
   "stdout": "",
-  "stderr": "✗ de: 2 translation fault(s):\n    a: number 1 from the source is missing or changed in the translation\n    a: ICU exact-match branch =1 {…} was dropped in the translation\n✗ 2 translation faults\n"
+  "stderr": "✗ de: 1 translation fault(s):\n    a: ICU exact-match branch =1 {…} was dropped in the translation\n✗ 1 translation fault\n"
  },
  "sarif": null
 }

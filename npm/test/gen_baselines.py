@@ -506,6 +506,13 @@ case("fp-ru-one-for-exact-one", {"en.json": _FP_ZH_SRC, "ru.json": J({"a": "{n, 
 case("fp-de-offset-one-for-exact-one", {"en.json": J({"a": "{n, plural, offset:1 =1 {only you} other {you and # others}}"}),
                                         "de.json": J({"a": "{n, plural, offset:1 one {nur du} other {du und # andere}}"})},
      ["--source", "en.json", "--langs", "de"])
+# round 2 (04.12), item 7: the digit of an exact arm `=N {N …}` is the case it answers
+case("fp-de-digit-of-exact-arm", {"en.json": J({"a": "{n, plural, =1 {a file} other {# files}}", "b": "{n, plural, =2 {a pair} other {# items}}"}),
+                                  "de.json": J({"a": "{n, plural, =1 {1 Datei} other {# Dateien}}", "b": "{n, plural, =2 {2 Stück} other {# Stück}}"})},
+     ["--source", "en.json", "--langs", "de"])
+case("fp-de-number-outside-exact-arm", {"en.json": J({"a": "{n, plural, =1 {a file} other {# files}} in the folder", "b": "{n, plural, =1 {a file} other {# files}}"}),
+                                        "de.json": J({"a": "{n, plural, =1 {1 Datei} other {# Dateien}} in 5 Ordnern", "b": "{n, plural, =1 {2 Dateien} other {# Dateien}}"})},
+     ["--source", "en.json", "--langs", "de"])
 case("pretty-keys-xcstrings", {"L.xcstrings": catalog({"cart": {"localizations": {"en": plural("%lld item", "%lld items"), "de": {}}}})},
      ["--source", "L.xcstrings", "--langs", "de"])
 
@@ -610,6 +617,14 @@ HAND = [
     ("{n, plural, =1 {one event} other {{n} events}}", "{n, plural, one {одно событие} few {{n} события} many {{n} событий} other {{n} события}}", "ru", None),
     ("{n, plural, =1 {just this one} one {# event} other {# events}}", "{n, plural, one {# Termin} other {# Termine}}", "de", None),
     ("{n, plural, offset:1 =1 {only you} other {you and # others}}", "{n, plural, offset:1 one {nur du} other {du und # andere}}", "de", None),
+    # round 2 (04.12), item 7: `=N {N …}` is not an invented number; a number outside the arm or another one in it still is
+    ("{enabled} on", "{enabled, plural, =1{1 on} other{{enabled} on}}", "pt", None),
+    ("{n, plural, =1 {a file} other {# files}}", "{n, plural, =1 {1 Datei} other {# Dateien}}", "de", None),
+    ("{n, plural, =2 {a pair} other {# items}}", "{n, plural, =2 {2 Stück} other {# Stück}}", "de", None),
+    ("{n, plural, =1 {1 song} other {# songs}}", "{n, plural, one {1 utwór} few {# utwory} many {# utworów} other {# utworu}}", "pl", None),
+    ("{n, plural, =1 {a file} other {# files}} in the folder", "{n, plural, =1 {1 Datei} other {# Dateien}} in 5 Ordnern", "de", None),
+    ("{n} files", "1 {n, plural, =1 {1 Datei} other {# Dateien}}", "de", None),
+    ("{n, plural, =1 {a file} other {# files}}", "{n, plural, =1 {2 Dateien} other {# Dateien}}", "de", None),
 ]
 WORDS = {
     "de": ["Speichern", "Abbrechen", "Datei", "Einstellungen", "Willkommen", "Sie", "du", "dein", "Ihnen", "Konto", "löschen", "Weiter"],

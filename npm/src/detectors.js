@@ -262,6 +262,44 @@ function magnitudes(text) {
   });
 }
 
+// `text` with the label of every ICU exact arm `=N {…}` blanked, and the number N blanked inside
+// that arm: `=1 {1 Datei}` names the one case it answers, not a number the translator invented
+// (check false positives, round 2, 04.12, item 7). Same length as `text`.
+function maskExactArmNumbers(text) {
+  if (!text.includes("=") || !text.includes("{")) return text;
+  const chars = text.split("");
+  const walk = (off, seg, depth) => {
+    if (depth > MAX_ICU_DEPTH) return;
+    for (const [s, e] of braceSpans(seg)) {
+      const m = ICU_HEAD_RE.exec(seg.slice(s));
+      if (!m) continue;
+      const bodyOff = s + m[0].length;
+      const body = seg.slice(bodyOff, e - 1);
+      for (const [a, b] of braceSpans(body)) {
+        const label = armLabel(body, a);
+        const inner = body.slice(a + 1, b - 1);
+        const innerOff = off + bodyOff + a + 1;
+        if (label && label.startsWith("=")) {
+          let k = a;
+          while (k > 0 && strip(body[k - 1]) === "") k -= 1;
+          for (let i = off + bodyOff + k - label.length + 1; i < off + bodyOff + k; i++) chars[i] = " ";
+          const want = numKey(label.slice(1));
+          for (const r of inner.matchAll(NUM_RUN_RE)) {
+            const run = strip(r[0], " ,.'\xa0 ");
+            if (run && numKey(run) === want) {
+              const st = innerOff + r.index;
+              for (let i = st; i < st + run.length; i++) chars[i] = " ";
+            }
+          }
+        }
+        walk(innerOff, inner, depth + 1);
+      }
+    }
+  };
+  walk(0, text, 0);
+  return chars.join("");
+}
+
 // [Counter of numeric VALUES, display text for each]
 function extractNumbers(text) {
   const stripped = magnitudes(text.replace(PH_RE, " "));
@@ -327,11 +365,15 @@ function numericFaults(original, translated, lang = "") {
   let spelled = spelledNumbers(original);
   const base = (lang || "").replace(/_/g, "-").split("-")[0].toLowerCase();
   if (COUNTER_LANGS.has(base) && INDEFINITE_ARTICLE_RE.test(original)) spelled = new Set([...spelled, numKey("1")]);
+  // `=1 {1 Datei}`: the arm's own number is the case it answers, not an invented or dropped one
+  // (round 2, 04.12, item 7). Each side is read without those digits only when it is accused.
+  const [trOwn] = extractNumbers(maskExactArmNumbers(translated));
+  const [srcOwn] = extractNumbers(maskExactArmNumbers(original));
   // Counter subtraction: what the translation has more of than the source
-  const added = [...tr].filter(([k, v]) => v - src.get(k) > 0).map(([k]) => k).filter((k) => !spelled.has(k));
+  const added = [...trOwn].filter(([k, v]) => v - src.get(k) > 0).map(([k]) => k).filter((k) => !spelled.has(k));
   for (const num of sorted(added)) faults.push(`number ${trDisp.get(num)} appears in the translation but not the source`);
   if (tr.size) {
-    const lost = [...src].filter(([k, v]) => v - tr.get(k) > 0).map(([k]) => k);
+    const lost = [...srcOwn].filter(([k, v]) => v - tr.get(k) > 0).map(([k]) => k);
     for (const num of sorted(lost)) faults.push(`number ${srcDisp.get(num)} from the source is missing or changed in the translation`);
   }
   return faults;

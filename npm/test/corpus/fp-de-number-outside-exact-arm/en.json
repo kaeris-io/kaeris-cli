@@ -1,0 +1,4 @@
+{
+  "a": "{n, plural, =1 {a file} other {# files}} in the folder",
+  "b": "{n, plural, =1 {a file} other {# files}}"
+}

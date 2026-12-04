@@ -63,3 +63,31 @@ def test_exact_zero_dropped_stays_an_error():
     tr = "{n, plural, one {ein Termin} other {{n} Termine}}"
     assert dropped(src, tr, "de", "=0")
     assert dropped(src, tr, "de", "=1") == []
+
+
+# 7. a digit equal to N inside the exact arm =N ------------------------------------------------
+def numbers(src, tgt, lang):
+    return [m for m in msgs(src, tgt, lang) if m.startswith("number ")]
+
+
+def test_digit_of_the_exact_arm_is_not_an_invented_number():
+    assert numbers("{enabled} on", "{enabled, plural, =1{1 on} other{{enabled} on}}", "pt") == []
+    assert numbers("{n, plural, =1 {a file} other {# files}}",
+                   "{n, plural, =1 {1 Datei} other {# Dateien}}", "de") == []
+    assert numbers("{n, plural, =2 {a pair} other {# items}}",
+                   "{n, plural, =2 {2 Stück} other {# Stück}}", "de") == []
+
+
+def test_number_outside_the_exact_arm_is_still_caught():
+    r = numbers("{n, plural, =1 {a file} other {# files}} in the folder",
+                "{n, plural, =1 {1 Datei} other {# Dateien}} in 5 Ordnern", "de")
+    assert any("number 5 appears" in m for m in r), r
+    r = numbers("{n} files",
+                "1 {n, plural, =1 {1 Datei} other {# Dateien}}", "de")
+    assert any("number 1 appears" in m for m in r), r
+
+
+def test_other_digit_inside_the_exact_arm_is_still_caught():
+    r = numbers("{n, plural, =1 {a file} other {# files}}",
+                "{n, plural, =1 {2 Dateien} other {# Dateien}}", "de")
+    assert any("number 2 appears" in m for m in r), r

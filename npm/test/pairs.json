@@ -1461,14 +1461,6 @@
    "expect": [
     {
      "severity": "error",
-     "msg": "number 0 appears in the translation but not the source"
-    },
-    {
-     "severity": "error",
-     "msg": "number 1 appears in the translation but not the source"
-    },
-    {
-     "severity": "error",
      "msg": "not a translation — the model answered the string instead of translating it"
     }
    ]
@@ -1502,36 +1494,21 @@
    "tgt": "{n, plural, =0 {没有事件} other {{n} 个事件}}",
    "lang": "zh",
    "glossary": null,
-   "expect": [
-    {
-     "severity": "error",
-     "msg": "number 1 from the source is missing or changed in the translation"
-    }
-   ]
+   "expect": []
   },
   {
    "src": "{n, plural, =0 {no events} =1 {one event} other {{n} events}}",
    "tgt": "{n, plural, =0 {イベントなし} other {{n} 件のイベント}}",
    "lang": "ja",
    "glossary": null,
-   "expect": [
-    {
-     "severity": "error",
-     "msg": "number 1 from the source is missing or changed in the translation"
-    }
-   ]
+   "expect": []
   },
   {
    "src": "{n, plural, =0 {no events} =1 {one event} other {{n} events}}",
    "tgt": "{n, plural, =0 {이벤트 없음} other {이벤트 {n}개}}",
    "lang": "ko",
    "glossary": null,
-   "expect": [
-    {
-     "severity": "error",
-     "msg": "number 1 from the source is missing or changed in the translation"
-    }
-   ]
+   "expect": []
   },
   {
    "src": "{n, plural, =0 {no events} =1 {one event} other {{n} events}}",
@@ -1539,10 +1516,6 @@
    "lang": "de",
    "glossary": null,
    "expect": [
-    {
-     "severity": "error",
-     "msg": "number 1 from the source is missing or changed in the translation"
-    },
     {
      "severity": "warn",
      "msg": "ICU plural is missing the one form(s) de requires"
@@ -1559,10 +1532,6 @@
    "lang": "zh",
    "glossary": null,
    "expect": [
-    {
-     "severity": "error",
-     "msg": "number 0 from the source is missing or changed in the translation"
-    },
     {
      "severity": "error",
      "msg": "ICU exact-match branch =0 {…} was dropped in the translation"
@@ -1639,11 +1608,76 @@
    "expect": [
     {
      "severity": "error",
-     "msg": "number 1 from the source is missing or changed in the translation"
-    },
+     "msg": "ICU exact-match branch =1 {…} was dropped in the translation"
+    }
+   ]
+  },
+  {
+   "src": "{enabled} on",
+   "tgt": "{enabled, plural, =1{1 on} other{{enabled} on}}",
+   "lang": "pt",
+   "glossary": null,
+   "expect": []
+  },
+  {
+   "src": "{n, plural, =1 {a file} other {# files}}",
+   "tgt": "{n, plural, =1 {1 Datei} other {# Dateien}}",
+   "lang": "de",
+   "glossary": null,
+   "expect": []
+  },
+  {
+   "src": "{n, plural, =2 {a pair} other {# items}}",
+   "tgt": "{n, plural, =2 {2 Stück} other {# Stück}}",
+   "lang": "de",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "warn",
+     "msg": "ICU plural is missing the one form(s) de requires"
+    }
+   ]
+  },
+  {
+   "src": "{n, plural, =1 {1 song} other {# songs}}",
+   "tgt": "{n, plural, one {1 utwór} few {# utwory} many {# utworów} other {# utworu}}",
+   "lang": "pl",
+   "glossary": null,
+   "expect": []
+  },
+  {
+   "src": "{n, plural, =1 {a file} other {# files}} in the folder",
+   "tgt": "{n, plural, =1 {1 Datei} other {# Dateien}} in 5 Ordnern",
+   "lang": "de",
+   "glossary": null,
+   "expect": [
     {
      "severity": "error",
-     "msg": "ICU exact-match branch =1 {…} was dropped in the translation"
+     "msg": "number 5 appears in the translation but not the source"
+    }
+   ]
+  },
+  {
+   "src": "{n} files",
+   "tgt": "1 {n, plural, =1 {1 Datei} other {# Dateien}}",
+   "lang": "de",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "number 1 appears in the translation but not the source"
+    }
+   ]
+  },
+  {
+   "src": "{n, plural, =1 {a file} other {# files}}",
+   "tgt": "{n, plural, =1 {2 Dateien} other {# Dateien}}",
+   "lang": "de",
+   "glossary": null,
+   "expect": [
+    {
+     "severity": "error",
+     "msg": "number 2 appears in the translation but not the source"
     }
    ]
   },
@@ -2836,14 +2870,6 @@
     "KAERIS"
    ],
    "expect": [
-    {
-     "severity": "error",
-     "msg": "number 9 appears in the translation but not the source"
-    },
-    {
-     "severity": "error",
-     "msg": "number 0 from the source is missing or changed in the translation"
-    },
     {
      "severity": "error",
      "msg": "ICU exact-match branch =0 {…} was dropped in the translation"
@@ -6249,10 +6275,6 @@
     },
     {
      "severity": "error",
-     "msg": "number 0 appears in the translation but not the source"
-    },
-    {
-     "severity": "error",
      "msg": "ICU plural is missing the two form(s) he requires"
     },
     {
@@ -8386,10 +8408,6 @@
     {
      "severity": "error",
      "msg": "placeholder {place} appears 2× vs 1× in source (duplicated)"
-    },
-    {
-     "severity": "error",
-     "msg": "number 0 appears in the translation but not the source"
     },
     {
      "severity": "error",

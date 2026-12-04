@@ -135,6 +135,17 @@ CORPUS += [
      "{n, plural, offset:1 one {nur du} other {du und # andere}}", "de"),
 ]
 
+# round 2 (04.12), item 7: the digit N inside the exact arm `=N {…}` is not an invented number;
+# a number outside the arm, or another number inside it, still is.
+CORPUS += [
+    ("{enabled} on", "{enabled, plural, =1{1 on} other{{enabled} on}}", "pt"),
+    ("{n, plural, =2 {a pair} other {# items}}", "{n, plural, =2 {2 Stück} other {# Stück}}", "de"),
+    ("{n, plural, =1 {1 song} other {# songs}}", "{n, plural, one {1 utwór} few {# utwory} many {# utworów} other {# utworu}}", "pl"),
+    ("{n, plural, =1 {a file} other {# files}} in the folder", "{n, plural, =1 {1 Datei} other {# Dateien}} in 5 Ordnern", "de"),
+    ("{n} files", "1 {n, plural, =1 {1 Datei} other {# Dateien}}", "de"),
+    ("{n, plural, =1 {a file} other {# files}}", "{n, plural, =1 {2 Dateien} other {# Dateien}}", "de"),
+]
+
 GLOSSARY = ["KAERIS"]
 
 @unittest.skipIf(BK is None, "backend/translator.py not importable — parity skipped")

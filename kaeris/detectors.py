@@ -312,6 +312,48 @@ def _magnitudes(text: str) -> str:
                                    10**6 if m.group("m") else 10**3), text)
 
 
+def _mask_exact_arm_numbers(text: str) -> str:
+    """`text` with the label of every ICU exact arm `=N {…}` blanked, and with the number N
+    blanked inside that arm: `=1 {1 Datei}` says the one case it is the arm of, so it is not a
+    number the translator invented (check false positives, round 2, 04.12, item 7). Any other
+    number, inside the arm or outside the block, is left for _numeric_faults. Same length as
+    `text`; at most _MAX_ICU_DEPTH arms deep."""
+    if "=" not in text or "{" not in text:
+        return text
+    chars = list(text)
+
+    def walk(off: int, seg: str, depth: int) -> None:
+        if depth > _MAX_ICU_DEPTH:
+            return
+        for s, e in _brace_spans(seg):
+            m = _ICU_HEAD_RE.match(seg, s)
+            if not m:
+                continue
+            body_off = m.end()
+            body = seg[body_off:e - 1]
+            for a, b in _brace_spans(body):
+                label = _arm_label(body, a)
+                inner = body[a + 1:b - 1]
+                inner_off = off + body_off + a + 1
+                if label and label.startswith("="):
+                    k = a
+                    while k > 0 and body[k - 1].isspace():
+                        k -= 1
+                    for i in range(off + body_off + k - len(label) + 1, off + body_off + k):
+                        chars[i] = " "
+                    want = _num_key(label[1:])
+                    for r in _NUM_RUN_RE.finditer(inner):
+                        run = r.group(0).strip(" ,.'  ")
+                        if run and _num_key(run) == want:
+                            st = inner_off + r.start()
+                            for i in range(st, st + len(run)):
+                                chars[i] = " "
+                walk(inner_off, inner, depth + 1)
+
+    walk(0, text, 0)
+    return "".join(chars)
+
+
 def _extract_numbers(text: str) -> tuple[collections.Counter, dict[str, str]]:
     """(counts, display) for the numeric VALUES in `text`, separator- and script-normalized so
     locale formatting isn't mistaken for a value change: placeholders are stripped first (so a
@@ -446,10 +488,15 @@ def _numeric_faults(original: str, translated: str, lang: str = "") -> list[str]
     base = (lang or "").replace("_", "-").split("-")[0].lower()
     if base in _COUNTER_LANGS and _INDEFINITE_ARTICLE_RE.search(original):
         spelled = spelled | {_num_key("1")}
-    for num in sorted(set(tr - src) - spelled):
+    # `=1 {1 Datei}`: the arm's own number is the case it answers, not a number the translator
+    # invented or dropped (round 2, 04.12, item 7). Each side is read without those digits only
+    # when it is the one accused, so a `one {1 utwór}` answering `=1 {1 song}` still matches.
+    tr_own = _extract_numbers(_mask_exact_arm_numbers(translated))[0]
+    src_own = _extract_numbers(_mask_exact_arm_numbers(original))[0]
+    for num in sorted(set(tr_own - src) - spelled):
         faults.append(f"number {tr_disp[num]} appears in the translation but not the source")
     if tr:                                   # skip when the translation spelled every number out
-        for num in sorted(src - tr):
+        for num in sorted(src_own - tr):
             faults.append(f"number {src_disp[num]} from the source is missing or changed in the translation")
     return faults
 
