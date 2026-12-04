@@ -1,0 +1,28 @@
+{
+ "json": {
+  "code": 1,
+  "stdout": {
+   "ok": false,
+   "missing": {},
+   "extra": {},
+   "placeholder_issues": [],
+   "missing_files": [],
+   "faults": [
+    {
+     "lang": "zh",
+     "key": "a",
+     "msg": "ICU exact-match branch =1 {…} was dropped in the translation",
+     "severity": "error"
+    }
+   ],
+   "warnings": []
+  },
+  "stderr": ""
+ },
+ "human": {
+  "code": 1,
+  "stdout": "",
+  "stderr": "✗ zh: 1 translation fault(s):\n    a: ICU exact-match branch =1 {…} was dropped in the translation\n✗ 1 translation fault\n"
+ },
+ "sarif": null
+}

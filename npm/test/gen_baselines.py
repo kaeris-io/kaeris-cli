@@ -495,6 +495,9 @@ case("fp-yaml-top-level-var", {"en.yml": 'en:\n  a: "Hello %{user}"\n  b: Bye\n'
      ["--source", "en.yml", "--langs", "de"])
 case("fp-strings-unquoted-keys", {"en.strings": 'CFBundleDisplayName = "App";\n/* camera */\nNSCameraUsageDescription = "Needs the camera";\n',
                                    "cs.strings": 'CFBundleDisplayName = "Aplikace";\n'}, ["--source", "en.strings", "--langs", "cs"])
+_FP_ZH_SRC = J({"a": "{n, plural, =1 {one event} other {{n} events}}"})
+case("fp-zh-other-no-count", {"en.json": _FP_ZH_SRC, "zh.json": J({"a": "{n, plural, other {事件}}"})}, ["--source", "en.json", "--langs", "zh"])
+case("fp-zh-other-hash", {"en.json": _FP_ZH_SRC, "zh.json": J({"a": "{n, plural, other {# 个事件}}"})}, ["--source", "en.json", "--langs", "zh"])
 case("pretty-keys-xcstrings", {"L.xcstrings": catalog({"cart": {"localizations": {"en": plural("%lld item", "%lld items"), "de": {}}}})},
      ["--source", "L.xcstrings", "--langs", "de"])
 

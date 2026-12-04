@@ -445,7 +445,8 @@ function lineBreakFaults(original, translated, softBreaks = false) {
 export const CLDR_REQUIRED = new Map(Object.entries(T.CLDR_REQUIRED).map(([k, v]) => [k, new Set(v)]));
 // Languages with `other` as their only plural form: `one` is not owed by their translation.
 export const NO_SINGULAR = new Set(T.NO_SINGULAR);
-// Plural arms CLDR gives exactly one integer: the number may be said in words. See _WORD_FORMS.
+// Plural arms that hold one whole number (he `one` = 1, plus 0.x since CLDR 42): the number may
+// be said in words. See _WORD_FORMS.
 const WORD_FORMS = new Map([
   ["ar", new Set(["zero", "one", "two"])],
   ["he", new Set(["one", "two"])],
@@ -524,7 +525,21 @@ function icuInnerBlocks(seg, where = []) {
   return out;
 }
 
-// [msg, "error" | "warn"] for every ICU finding: "warn" where the published 0.2.43 did not fail
+// Whether every top-level `plural` of `blocks` (there is at least one) has an `other` arm showing
+// its count, as `#` or as the selector `{n}`. See _other_shows_count in kaeris/detectors.py.
+function otherShowsCount(blocks) {
+  const plurals = blocks.filter(([typ]) => typ === "plural").map(([, seg]) => seg);
+  for (const seg of plurals) {
+    const m = ICU_HEAD_RE.exec(seg);
+    const v = ICU_SELECTOR_VAR_RE.exec(seg);
+    const body = seg.slice(m[0].length, -1);
+    const arms = braceSpans(body).filter(([s]) => armLabel(body, s) === "other").map(([s, e]) => body.slice(s + 1, e - 1));
+    if (!arms.length || !(arms[0].includes("#") || (v !== null && arms[0].includes(`{${v[1]}}`)))) return false;
+  }
+  return plurals.length > 0;
+}
+
+// [msg, "error" | "warn"] for every ICU finding:"warn" where the published 0.2.43 did not fail
 // (variant B): a nested block, Welsh, the `one` rule outside PLURAL_RED_SINCE_043, the `one` owed
 // by a block of `=N` arms + `other`. Decided per block. See _icu_findings in kaeris/detectors.py.
 export function icuFindings(original, translated, lang) {
@@ -561,7 +576,8 @@ export function icuFindings(original, translated, lang) {
   const trEx = union(exactsOf(tr));
   for (const ex of sorted(setDiff(srcEx, trEx))) {
     // A language without a singular says "1" with its `other` arm: `=1` has nothing to carry over.
-    if (ex === "=1" && NO_SINGULAR.has(base)) continue;
+    // Only while that arm still shows the number: `other {事件}` says no count at all.
+    if (ex === "=1" && NO_SINGULAR.has(base) && otherShowsCount(tr)) continue;
     faults.push([`ICU exact-match branch ${ex} {…} was dropped in the translation`, "error"]);
   }
   return faults;

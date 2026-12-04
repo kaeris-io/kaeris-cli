@@ -777,9 +777,10 @@ _CLDR_REQUIRED: dict[str, set[str]] = {
 # same set as backend/translator.py, checked against CLDR there.
 _NO_SINGULAR = {"ja", "zh", "ko", "vi", "th", "id", "ms", "km", "lo", "my", "yo", "ig", "jv", "su",
                 "yue"}
-# Plural arms CLDR gives exactly ONE integer in the language, so the translation may name the
+# Plural arms that hold ONE whole number in the language, so the translation may name the
 # number in words and leave the placeholder out: Arabic zero/one/two (0, 1, 2), Hebrew one/two
-# ("שנתיים" is "two years"). Russian `one` is 1, 21, 31… and must keep the number. Kept to the
+# ("שנתיים" is "two years"). Hebrew `one` is the integer 1 plus, since CLDR 42, decimals with
+# integer part 0 (0.5): no other whole number, which is what a count shows. Russian `one` is 1, 21, 31… and must keep the number. Kept to the
 # two languages the study of 100 projects (04.12) found; iw is Hebrew's legacy code.
 _WORD_FORMS = {"ar": frozenset({"zero", "one", "two"}), "he": frozenset({"one", "two"}),
                "iw": frozenset({"one", "two"})}
@@ -825,6 +826,20 @@ def _icu_blocks(text: str) -> list[tuple[str, str]]:
         if m:
             out.append((m.group(1), seg))
     return out
+
+def _other_shows_count(blocks: list[tuple[str, str]]) -> bool:
+    """Whether every top-level `plural` of `blocks` (there is at least one) has an `other` arm
+    showing its count, as `#` or as the selector `{n}` (review 04.12, item 4)."""
+    plurals = [seg for typ, seg in blocks if typ == "plural"]
+    for seg in plurals:
+        m = _ICU_HEAD_RE.match(seg)
+        var = _ICU_SELECTOR_VAR_RE.match(seg)
+        body = seg[m.end():-1]
+        arms = [body[s + 1:e - 1] for s, e in _brace_spans(body) if _arm_label(body, s) == "other"]
+        if not arms or not ("#" in arms[0] or (var is not None and "{" + var.group(1) + "}" in arms[0])):
+            return False
+    return bool(plurals)
+
 
 def _arm_label(body: str, pos: int) -> str | None:
     """The `one` / `other` / `=0` label sitting immediately left of an arm's `{`.
@@ -955,7 +970,8 @@ def _icu_findings(original: str, translated: str, lang: str) -> list[tuple[str, 
     for ex in sorted(src_ex - tr_ex):
         # A language without a singular (zh/ja/ko…) says "1 个事件" with its `other` arm: an
         # English `=1 {one event}` has nothing to carry over (study of 100 projects, 04.12).
-        if ex == "=1" and base in _NO_SINGULAR:
+        # Only while that arm still shows the number: `other {事件}` says no count at all.
+        if ex == "=1" and base in _NO_SINGULAR and _other_shows_count(tr):
             continue
         faults.append((f"ICU exact-match branch {ex} {{…}} was dropped in the translation", "error"))
     return faults
