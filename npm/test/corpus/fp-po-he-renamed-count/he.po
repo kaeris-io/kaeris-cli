@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Language: he\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 && n % 1 == 0) ? 0 : (n == 2 && n % 1 == 0) ? 1: 2;\n"
+
+msgid "%(num)d file"
+msgid_plural "%(num)d files"
+msgstr[0] "%(cnt)d קובץ"
+msgstr[1] "%(num)d קבצים"
+msgstr[2] "%(num)d קבצים"

@@ -1,0 +1,28 @@
+{
+ "json": {
+  "code": 1,
+  "stdout": {
+   "ok": false,
+   "missing": {},
+   "extra": {},
+   "placeholder_issues": [],
+   "missing_files": [],
+   "faults": [
+    {
+     "lang": "he",
+     "key": "%(num)d file",
+     "msg": "invented placeholder %(cnt)d (not in source)",
+     "severity": "error"
+    }
+   ],
+   "warnings": []
+  },
+  "stderr": ""
+ },
+ "human": {
+  "code": 1,
+  "stdout": "",
+  "stderr": "✗ he: 1 translation fault(s):\n    %(num)d file: invented placeholder %(cnt)d (not in source)\n✗ 1 translation fault\n"
+ },
+ "sarif": null
+}

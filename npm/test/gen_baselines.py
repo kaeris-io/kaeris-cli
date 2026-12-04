@@ -479,7 +479,14 @@ case("fp-strings-missing-semicolon", {"en.strings": _FP_STR_EN, "cs.strings":
 case("fp-strings-key-absent", {"en.strings": _FP_STR_EN, "cs.strings":
      '/* Class = "NSMenuItem"; title = "Skrýt"; */\n"Ab1-cd-234.title" = "Skrýt";\n"bye" = "Nashle";\n'},
      ["--source", "en.strings", "--langs", "cs"])
-case("pretty-keys-xcstrings", {"L.xcstrings": catalog({"cart": {"localizations": {"en": plural("%lld item", "%lld items"), "de": {}}}})},
+# review of the fixes above (04.12): each fix keeps the real error next to the false positive
+FP_REV = _load("check_fp_review", os.path.join(ROOT, "tests", "test_check_fp_review.py"))
+_FP_REV_PO = '\nmsgid "%(num)d file"\nmsgid_plural "%(num)d files"\n'
+case("fp-po-de-renamed-count", {"en.po": FP_REV.PO_SRC, "de.po": FP_REV.DE_HDR + _FP_REV_PO +
+     'msgstr[0] "%(count)d Datei"\nmsgstr[1] "%(num)d Dateien"\n'}, ["--source", "en.po", "--langs", "de"])
+case("fp-po-he-renamed-count", {"en.po": FP_REV.PO_SRC, "he.po": FP_REV.HE_HDR + _FP_REV_PO +
+     'msgstr[0] "%(cnt)d קובץ"\nmsgstr[1] "%(num)d קבצים"\nmsgstr[2] "%(num)d קבצים"\n'}, ["--source", "en.po", "--langs", "he"])
+case("pretty-keys-xcstrings",{"L.xcstrings": catalog({"cart": {"localizations": {"en": plural("%lld item", "%lld items"), "de": {}}}})},
      ["--source", "L.xcstrings", "--langs", "de"])
 
 

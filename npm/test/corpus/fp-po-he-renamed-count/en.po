@@ -1,0 +1,8 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "%(num)d file"
+msgid_plural "%(num)d files"
+msgstr[0] ""
+msgstr[1] ""

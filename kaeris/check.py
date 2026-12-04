@@ -120,22 +120,35 @@ def source_twin(key, source_flat):
 
 _SPEC_ANY_RE = re.compile(r"%(?:\d+\$)?[-+ #0]*[\d.*]*(?:hh|h|ll|l|q|L|z|t|j)?[@dioupxXeEfgGcsSaAn]")
 _NAMED_INT_RE = re.compile(r"%\([\w\d_]+\)[-+ #0]*\d*[diouxX]")
-_NAMED_ANY_RE = re.compile(r"%\([\w\d_]+\)[-+ #0]*\d*(?:\.\d+)?[a-zA-Z]")
+_NAMED_ANY_RE = re.compile(r"%\(([\w\d_]+)\)[-+ #0]*\d*(?:\.\d+)?[a-zA-Z]")
 
 
-def _lone_count(text):
+def _lone_count(text, source=None):
     """formats.lone_count_to_hash, plus Python's named integer (`%(num)d years`, Django): when it
     is the only specifier of the form, the form may name its one number in words (a Hebrew
     msgstr[1] "שנתיים" is "two years"). Study of 100 projects, 04.12."""
     out = lone_count_to_hash(text)
     if out != text:
         return out
+    m = _lone_named(text)
+    if m is None:
+        return text
+    # In a translation the named integer is read as `#` only under the source's own name: a
+    # renamed `%(count)d` for `%(num)d` stays itself and is reported as renamed (review, 04.12).
+    if source is not None:
+        sm = _lone_named(source)
+        if sm is None or sm.group(1) != m.group(1):
+            return text
+    return text[:m.start()] + "#" + text[m.end():]
+
+
+def _lone_named(text):
+    """The match of a Python named integer (`%(num)d`) that is the only specifier of `text`."""
     named = list(_NAMED_ANY_RE.finditer(text))
     if len(named) == 1 and _NAMED_INT_RE.fullmatch(named[0].group(0)) \
             and not _SPEC_ANY_RE.search(_NAMED_ANY_RE.sub("", text)):
-        m = named[0]
-        return text[:m.start()] + "#" + text[m.end():]
-    return text
+        return named[0]
+    return None
 
 
 def _pairs(source_flat, target_flat, optional=()):
@@ -146,14 +159,14 @@ def _pairs(source_flat, target_flat, optional=()):
         if key in target_flat:
             tgt_val = target_flat[key]
             if key in optional and isinstance(src_val, str) and isinstance(tgt_val, str):
-                src_val, tgt_val = _lone_count(src_val), _lone_count(tgt_val)
+                src_val, tgt_val = _lone_count(src_val), _lone_count(tgt_val, src_val)
             yield key, src_val, tgt_val
     for key, tgt_val in target_flat.items():
         twin = source_twin(key, source_flat)
         if twin is not None and twin != key:
             src_val = source_flat[twin]
             if key in optional and isinstance(src_val, str) and isinstance(tgt_val, str):
-                src_val, tgt_val = _lone_count(src_val), _lone_count(tgt_val)
+                src_val, tgt_val = _lone_count(src_val), _lone_count(tgt_val, src_val)
             yield key, src_val, tgt_val
 
 
