@@ -557,10 +557,10 @@ def _numeric_faults(original: str, translated: str, lang: str = "") -> list[str]
     # The source's `one {1 book}` answered by the translation's `=1 {1 livre}` is that arm as well,
     # whatever the target's `one` covers (corpus, fr).
     one_is_1 = base in _ONE_IS_ONLY_1
-    tr_own = _extract_numbers(_blank_construct_labels(
-        _mask_exact_arm_numbers(translated, one_is_1)))[0]
-    src_own = _extract_numbers(_blank_construct_labels(_mask_exact_arm_numbers(
-        original, one_is_1 or bool(_EXACT_ONE_ARM_RE.search(translated)))))[0]
+    tr_own, tr_own_disp = _extract_numbers(_blank_construct_labels(
+        _mask_exact_arm_numbers(translated, one_is_1)))
+    src_own, src_own_disp = _extract_numbers(_blank_construct_labels(_mask_exact_arm_numbers(
+        original, one_is_1 or bool(_EXACT_ONE_ARM_RE.search(translated)))))
     # Compared WITHOUT the arms' own digits (critic, round 2): the raw counts can be equal while
     # one side's `=1 {1 …}` stands in for a 1 the other side lost or added outside the arm.
     if src_own == tr_own:
@@ -570,10 +570,11 @@ def _numeric_faults(original: str, translated: str, lang: str = "") -> list[str]
     if base in _COUNTER_LANGS and _INDEFINITE_ARTICLE_RE.search(original):
         spelled = spelled | {_num_key("1")}
     for num in sorted(set(tr_own - src_own) - spelled):
-        faults.append(f"number {tr_disp[num]} appears in the translation but not the source")
+        # `=1 {x} 2` is the raw run "1   2": a number seen only once the label is masked keeps its own text
+        faults.append(f"number {tr_disp.get(num) or tr_own_disp[num]} appears in the translation but not the source")
     if tr:                                   # skip when the translation spelled every number out
         for num in sorted(src_own - tr_own):
-            faults.append(f"number {src_disp[num]} from the source is missing or changed in the translation")
+            faults.append(f"number {src_disp.get(num) or src_own_disp[num]} from the source is missing or changed in the translation")
     return faults
 
 # A `&`-entity whose leading `&` was itself re-escaped: &amp;amp; / &amp;lt; / &amp;#39; …
