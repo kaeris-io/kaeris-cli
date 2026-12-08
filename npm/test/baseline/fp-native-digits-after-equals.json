@@ -1,0 +1,40 @@
+{
+ "json": {
+  "code": 1,
+  "stdout": {
+   "ok": false,
+   "missing": {},
+   "extra": {},
+   "placeholder_issues": [],
+   "missing_files": [],
+   "faults": [
+    {
+     "lang": "ar",
+     "key": "b",
+     "msg": "number ٦ appears in the translation but not the source",
+     "severity": "error"
+    },
+    {
+     "lang": "ar",
+     "key": "b",
+     "msg": "number 5 from the source is missing or changed in the translation",
+     "severity": "error"
+    }
+   ],
+   "warnings": [
+    {
+     "lang": "ar",
+     "msg": "inconsistent translation of \"Limit = 5 {unit}\" across 2 keys: الحد = ٥ {unit}, الحد = ٦ {unit}",
+     "severity": "warn"
+    }
+   ]
+  },
+  "stderr": ""
+ },
+ "human": {
+  "code": 1,
+  "stdout": "",
+  "stderr": "✓ fa: complete & placeholder-safe\n✗ ar: 2 translation fault(s):\n    b: number ٦ appears in the translation but not the source\n    b: number 5 from the source is missing or changed in the translation\n! ar: 1 warning(s):\n    : inconsistent translation of \"Limit = 5 {unit}\" across 2 keys: الحد = ٥ {unit}, الحد = ٦ {unit}\n✓ hi: complete & placeholder-safe\n✗ 2 translation faults\n"
+ },
+ "sarif": null
+}

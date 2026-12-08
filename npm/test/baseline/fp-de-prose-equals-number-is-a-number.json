@@ -1,0 +1,88 @@
+{
+ "json": {
+  "code": 1,
+  "stdout": {
+   "ok": false,
+   "missing": {},
+   "extra": {},
+   "placeholder_issues": [],
+   "missing_files": [],
+   "faults": [
+    {
+     "lang": "de",
+     "key": "a",
+     "msg": "number 4 appears in the translation but not the source",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "a",
+     "msg": "number 40 from the source is missing or changed in the translation",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "b",
+     "msg": "number 100 appears in the translation but not the source",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "b",
+     "msg": "number 10 from the source is missing or changed in the translation",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "c",
+     "msg": "number 5 appears in the translation but not the source",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "d",
+     "msg": "number 50 appears in the translation but not the source",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "d",
+     "msg": "number 5 from the source is missing or changed in the translation",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "e",
+     "msg": "number 7 appears in the translation but not the source",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "e",
+     "msg": "number 5 from the source is missing or changed in the translation",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "f",
+     "msg": "number 6 appears in the translation but not the source",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "f",
+     "msg": "number 5 from the source is missing or changed in the translation",
+     "severity": "error"
+    }
+   ],
+   "warnings": []
+  },
+  "stderr": ""
+ },
+ "human": {
+  "code": 1,
+  "stdout": "",
+  "stderr": "✗ de: 11 translation fault(s):\n    a: number 4 appears in the translation but not the source\n    a: number 40 from the source is missing or changed in the translation\n    b: number 100 appears in the translation but not the source\n    b: number 10 from the source is missing or changed in the translation\n    c: number 5 appears in the translation but not the source\n    d: number 50 appears in the translation but not the source\n    d: number 5 from the source is missing or changed in the translation\n    e: number 7 appears in the translation but not the source\n    e: number 5 from the source is missing or changed in the translation\n    f: number 6 appears in the translation but not the source\n    f: number 5 from the source is missing or changed in the translation\n✗ 11 translation faults\n"
+ },
+ "sarif": null
+}

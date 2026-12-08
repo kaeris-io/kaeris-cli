@@ -1,0 +1,8 @@
+{
+  "a": "1 {base} = 40 {quote}",
+  "b": "Price = 10 {currency}",
+  "c": "Rate {x}",
+  "d": "Total = 5 USD {suffix}",
+  "e": "Total =\n5 {unit}",
+  "f": "Speed = 5 {unit}"
+}

@@ -1,0 +1,8 @@
+{
+  "a": "1 {base} = 4 {quote}",
+  "b": "Preis = 100 {currency}",
+  "c": "Rate = 5 {x}",
+  "d": "Gesamt = 50 USD {suffix}",
+  "e": "Gesamt =\n7 {unit}",
+  "f": "Tempo = 6 {unit}"
+}

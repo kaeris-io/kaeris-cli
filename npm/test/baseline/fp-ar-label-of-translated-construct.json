@@ -1,0 +1,57 @@
+{
+ "json": {
+  "code": 1,
+  "stdout": {
+   "ok": false,
+   "missing": {},
+   "extra": {},
+   "placeholder_issues": [
+    {
+     "lang": "ar",
+     "key": "a",
+     "missing": [
+      "{number}"
+     ],
+     "added": [
+      "{number، plural، = 0 {# user} واحد {# user} آخر {# users}"
+     ]
+    }
+   ],
+   "missing_files": [],
+   "faults": [
+    {
+     "lang": "ar",
+     "key": "a",
+     "msg": "lost placeholder {number}",
+     "severity": "error"
+    },
+    {
+     "lang": "ar",
+     "key": "a",
+     "msg": "ICU plural/select construct dropped or broken (1 in source, 0 in translation)",
+     "severity": "error"
+    },
+    {
+     "lang": "ar",
+     "key": "a",
+     "msg": "ICU exact-match branch =0 {…} was dropped in the translation",
+     "severity": "error"
+    }
+   ],
+   "warnings": [
+    {
+     "lang": "ar",
+     "msg": "a: translation +51 characters vs source — may overflow UI",
+     "severity": "warn"
+    }
+   ]
+  },
+  "stderr": ""
+ },
+ "human": {
+  "code": 1,
+  "stdout": "",
+  "stderr": "✗ ar: 1 placeholder mismatch(es):\n    a: missing ['{number}'], added ['{number، plural، = 0 {# user} واحد {# user} آخر {# users}']\n✗ ar: 3 translation fault(s):\n    a: lost placeholder {number}\n    a: ICU plural/select construct dropped or broken (1 in source, 0 in translation)\n    a: ICU exact-match branch =0 {…} was dropped in the translation\n! ar: 1 warning(s):\n    : a: translation +51 characters vs source — may overflow UI\n✗ 1 placeholder mismatch, 3 translation faults\n"
+ },
+ "sarif": null
+}

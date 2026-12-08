@@ -1,0 +1,3 @@
+{
+  "a": "{number, plural, =0 {# users} one {# user} other {# users}} with this role"
+}
