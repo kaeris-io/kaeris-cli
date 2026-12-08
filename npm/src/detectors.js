@@ -299,16 +299,10 @@ function blankConstructLabels(text) {
   if (!starts.length) return text;
   let out = "";
   let last = 0;
+  let k = 0; // labels come in order: one walk over the spans
   for (const m of text.matchAll(EXACT_ARM_LABEL_TEXT_RE)) {
-    let lo = 0;
-    let hi = starts.length;
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1;
-      if (starts[mid] <= m.index) lo = mid + 1;
-      else hi = mid;
-    }
-    const k = lo - 1;
-    if (k < 0 || m.index >= ends[k]) continue;
+    while (k < starts.length && ends[k] <= m.index) k += 1;
+    if (k === starts.length || m.index < starts[k]) continue;
     let j = m.index - 1;
     while (j >= 0 && /\s/.test(text[j])) j -= 1;
     if (j < 0 || !",،}".includes(text[j])) continue;

@@ -8,7 +8,6 @@ from __future__ import annotations   # keeps `list[str] | None` hints from being
                                      # the package advertises >=3.8 and `kaeris check` must run
                                      # wherever pip let it install.
 import re
-import bisect
 import collections
 
 # Placeholders, longest/most-specific forms FIRST so e.g. {{name}} isn't split into {name}
@@ -355,9 +354,11 @@ def _blank_construct_labels(text: str) -> str:
         return text
     out: list[str] = []
     last = 0
+    k = 0                                     # labels come in order: one walk over the spans
     for m in _EXACT_ARM_LABEL_TEXT_RE.finditer(text):
-        k = bisect.bisect_right(starts, m.start()) - 1
-        if k < 0 or m.start() >= ends[k]:
+        while k < len(starts) and ends[k] <= m.start():
+            k += 1
+        if k == len(starts) or m.start() < starts[k]:
             continue
         j = m.start() - 1
         while j >= 0 and text[j].isspace():
