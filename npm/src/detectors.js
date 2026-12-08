@@ -271,22 +271,50 @@ const EXACT_ONE_ARM_RE = /=1\s*\{/;
 // An exact-arm label `=N {` as plain text: syntax even where the construct around it is broken,
 // so maskExactArmNumbers cannot parse it. The ICU check reports the construct; the label is no number.
 // ASCII digits only, as in the Python port.
-const EXACT_ARM_LABEL_TEXT_RE = /(?<![A-Za-z0-9_=<>!])=\s*[0-9]+(?=\s*(?:[{}]|[A-Za-z]+\s*\{))/g;
-// The head of an ICU construct, its keyword in any language: `{n, plural,`, `{number، plural،`.
-const ICU_OPENER_RE = /\{\s*[^\s{},،]+\s*[,،]\s*[^\s{},،]+\s*[,،]/g;
+// One explicit set of spaces for the label and the construct head, the same in every port:
+// JavaScript's `\s` and Python's `\s`/isspace disagree (U+FEFF, U+001C-U+001F, U+200B).
+const ICU_WS = "\\t\\n\\u000b\\f\\r \\u0085\\u00a0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff";
+const ICU_WS_RE = new RegExp(`[${ICU_WS}]`);
+// Argument separators: `,`, Arabic `،`, fullwidth `，`, ideographic `、` (seen in ar/zh/ja output).
+const ICU_SEP = ",،，、";
+const EXACT_ARM_LABEL_TEXT_RE = new RegExp(
+  `(?<![A-Za-z0-9_=<>!])=[${ICU_WS}]*[0-9]+(?=[${ICU_WS}]*(?:[{}]|[A-Za-z]+[${ICU_WS}]*\\{))`, "g");
+// The head of an ICU construct, its keyword in any language and of one or more words, with an
+// optional `offset:N`: `{n, plural,`, `{N, PLURAL, offset:1`, `{number، plural،`, `{n，plural，`.
+const ICU_WORD = `[^${ICU_WS}{}${ICU_SEP}]+`;
+const ICU_OPENER_RE = new RegExp(
+  `\\{[${ICU_WS}]*${ICU_WORD}[${ICU_WS}]*[${ICU_SEP}][${ICU_WS}]*${ICU_WORD}(?:[${ICU_WS}]+${ICU_WORD})*` +
+  `[${ICU_WS}]*[${ICU_SEP}](?:[${ICU_WS}]*offset[${ICU_WS}]*:[${ICU_WS}]*[0-9]+)?`, "g");
 // `text` with each plain-text label `=N` / `= N` blanked where it stands at the arm level of an ICU
 // construct: the innermost open brace is a construct's own `{arg, word,` (an unclosed construct runs
-// to the end) and the last non-space character before the label is `,`, `،` or `}`. Anywhere else
-// `= 40 {quote}` is prose and 40 is a number (critic, round 3). One pass over the braces.
+// to the end) and the label follows that head (after `offset:N` too) or the last non-space character
+// before it is a separator or `}`. Anywhere else `= 40 {quote}` is prose and 40 is a number (critic,
+// round 3). Braces inside ICU quotes are text: `''` is an apostrophe, `'` before `{ } # |` quotes up
+// to the next lone `'` (or the end), any other `'` is an apostrophe (critic, round 4). One pass.
 function blankConstructLabels(text) {
   const openers = new Set();
-  for (const m of text.matchAll(ICU_OPENER_RE)) openers.add(m.index);
+  const headEnds = new Set();
+  for (const m of text.matchAll(ICU_OPENER_RE)) {
+    openers.add(m.index);
+    headEnds.add(m.index + m[0].length);
+  }
   if (!openers.size) return text;
   const starts = [];
   const ends = [];
   const stack = [];
-  for (let i = 0; i < text.length; i++) {
+  const n = text.length;
+  for (let i = 0; i < n; i++) {
     const c = text[i];
+    if (c === "'") {
+      const nxt = text[i + 1];
+      if (nxt === "'") i += 1;
+      else if (nxt !== undefined && "{}#|".includes(nxt)) {
+        let j = text.indexOf("'", i + 2);
+        while (j !== -1 && text[j + 1] === "'") j = text.indexOf("'", j + 2);
+        i = j === -1 ? n : j;
+      }
+      continue;
+    }
     if (c !== "{" && c !== "}") continue;
     const was = stack.length > 0 && stack[stack.length - 1];
     if (c === "{") stack.push(openers.has(i));
@@ -295,7 +323,7 @@ function blankConstructLabels(text) {
     if (was && !now) ends.push(i);
     else if (now && !was) starts.push(i + 1);
   }
-  if (ends.length < starts.length) ends.push(text.length);
+  if (ends.length < starts.length) ends.push(n);
   if (!starts.length) return text;
   let out = "";
   let last = 0;
@@ -304,8 +332,8 @@ function blankConstructLabels(text) {
     while (k < starts.length && ends[k] <= m.index) k += 1;
     if (k === starts.length || m.index < starts[k]) continue;
     let j = m.index - 1;
-    while (j >= 0 && /\s/.test(text[j])) j -= 1;
-    if (j < 0 || !",،}".includes(text[j])) continue;
+    while (j >= 0 && ICU_WS_RE.test(text[j])) j -= 1;
+    if (j < 0 || (!(ICU_SEP + "}").includes(text[j]) && !headEnds.has(j + 1))) continue;
     out += text.slice(last, m.index) + " ";
     last = m.index + m[0].length;
   }
