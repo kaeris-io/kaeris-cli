@@ -276,3 +276,13 @@ def test_real_lost_placeholders_are_still_reported():
     assert ph_issues("%s files", "archivos")
     assert ph_issues("%d%% done", "%% hecho")
     assert ph_issues("100%%s %s", "100%%s")
+
+
+def test_number_seen_only_after_the_arm_mask_is_named_not_a_crash():
+    # Found in round 4: the raw text reads `=1 {x} 2` as one run "1   2" (key 12); without the
+    # arm's label the translation has 2, a key the raw display table does not hold. Python raised
+    # KeyError and JavaScript printed "number undefined"; 0.2.49 had no mask and said "1   2".
+    r = numbers("{n, plural, =1 {one {x}} other {#}}", "{n, plural, =1 {x} 2 other {#}}", "de")
+    assert r == ["number 2 appears in the translation but not the source"], r
+    r = numbers("{n, select, =5 {name} 3}", "{n, select, =5 {a}}", "de")
+    assert r == ["number 3 from the source is missing or changed in the translation"], r

@@ -542,6 +542,11 @@ case("fp-native-digits-after-equals",
       "ar.json": J({"a": "الحد = ٥ {unit}", "b": "الحد = ٦ {unit}"}),
       "hi.json": J({"a": "सीमा = ५ {unit}", "b": "सीमा = ५ {unit}"})},
      ["--source", "en.json", "--langs", "fa,ar,hi"])
+# a number seen only once the arm's label is masked (`=1 {x} 2` is the raw run "1   2") is named, not undefined
+case("fp-de-number-seen-only-after-arm-mask",
+     {"en.json": J({"a": "{n, plural, =1 {one {x}} other {#}}", "b": "{n, select, =5 {name} 3}"}),
+      "de.json": J({"a": "{n, plural, =1 {x} 2 other {#}}", "b": "{n, select, =5 {a}}"})},
+     ["--source", "en.json", "--langs", "de"])
 # corpus rows: the keyword and separators translated, the construct unclosed; its label is syntax
 case("fp-zh-hant-label-of-unclosed-construct",
      {"en.json": J({"a": "{count, number, =0} no photos in this area"}),
