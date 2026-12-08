@@ -170,7 +170,9 @@ def test_label_of_a_broken_construct_is_not_a_number():
     src = "{n, plural, =0 {Nothing} one {# item} other {# items}} in {place}"
     for tr, lang in [("{N, PLURAL, =0 {NOTHING} ONE {# ITEM} OTHER {# ITEMS}} IN {PLACE}", "pt-BR"),
                      ("{n, compte, =0 {Nothing} Suivant {# item} Autre {# items}} in {place}", "fr"),
-                     ("{n, plural, =0  one {# item} other {# items}} in {place}", "de")]:
+                     ("{n, plural, =0  one {# item} other {# items}} in {place}", "de"),
+                     ("{n, plural, = 0 {Nichts} one {# Ding} other {# Dinge}} in {place}", "de"),
+                     ("{n, number, =0}Nichts in {place}", "de")]:
         assert numbers(src, tr, lang) == [], (tr, numbers(src, tr, lang))
     # a real 0 in prose is still a number
     r = numbers("{n, plural, =0 {Nothing} other {# items}}", "{n, plural, =0 {Nichts} other {# Dinge}} (0)", "de")

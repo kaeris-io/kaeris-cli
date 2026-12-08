@@ -314,9 +314,9 @@ def _magnitudes(text: str) -> str:
 
 _EXACT_ONE_ARM_RE = re.compile(r"=1\s*\{")
 # An exact-arm label `=N {` as plain text: syntax even where the construct around it is broken
-# (`{N, PLURAL, =0 {…}`, a translated keyword, an arm body lost before `one {`), so _mask_exact_arm_numbers
+# (`{N, PLURAL, =0 {…}`, `= 0 {`, `=0}`, a translated keyword, an arm body lost before `one {`), so _mask_exact_arm_numbers
 # cannot parse it. The ICU check reports the broken construct; its label is not a number.
-_EXACT_ARM_LABEL_TEXT_RE = re.compile(r"(?<![A-Za-z0-9_=<>!])=\d+(?=\s*(?:\{|[A-Za-z]+\s*\{))")
+_EXACT_ARM_LABEL_TEXT_RE = re.compile(r"(?<![A-Za-z0-9_=<>!])=\s*\d+(?=\s*(?:[{}]|[A-Za-z]+\s*\{))")
 
 
 def _mask_exact_arm_numbers(text: str, one_is_1: bool = False) -> str:

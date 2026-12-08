@@ -270,7 +270,7 @@ function magnitudes(text) {
 const EXACT_ONE_ARM_RE = /=1\s*\{/;
 // An exact-arm label `=N {` as plain text: syntax even where the construct around it is broken,
 // so maskExactArmNumbers cannot parse it. The ICU check reports the construct; the label is no number.
-const EXACT_ARM_LABEL_TEXT_RE = /(?<![A-Za-z0-9_=<>!])=\d+(?=\s*(?:\{|[A-Za-z]+\s*\{))/g;
+const EXACT_ARM_LABEL_TEXT_RE = /(?<![A-Za-z0-9_=<>!])=\s*\d+(?=\s*(?:[{}]|[A-Za-z]+\s*\{))/g;
 function maskExactArmNumbers(text, oneIs1 = false) {
   if (!text.includes("{") || (!text.includes("=") && !(oneIs1 && text.includes("one")))) return text;
   const chars = text.split("");
