@@ -1,0 +1,46 @@
+{
+ "json": {
+  "code": 1,
+  "stdout": {
+   "ok": false,
+   "missing": {},
+   "extra": {},
+   "placeholder_issues": [],
+   "missing_files": [],
+   "faults": [
+    {
+     "lang": "de",
+     "key": "a",
+     "msg": "lost placeholder {x}",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "a",
+     "msg": "number 2 appears in the translation but not the source",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "b",
+     "msg": "number 3 from the source is missing or changed in the translation",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "b",
+     "msg": "ICU select is missing the required 'other' branch",
+     "severity": "error"
+    }
+   ],
+   "warnings": []
+  },
+  "stderr": ""
+ },
+ "human": {
+  "code": 1,
+  "stdout": "",
+  "stderr": "✗ de: 4 translation fault(s):\n    a: lost placeholder {x}\n    a: number 2 appears in the translation but not the source\n    b: number 3 from the source is missing or changed in the translation\n    b: ICU select is missing the required 'other' branch\n✗ 4 translation faults\n"
+ },
+ "sarif": null
+}

@@ -1,0 +1,4 @@
+{
+  "a": "{n, plural, =1 {one {x}} other {#}}",
+  "b": "{n, select, =5 {name} 3}"
+}
