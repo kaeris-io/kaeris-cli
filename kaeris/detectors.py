@@ -313,6 +313,10 @@ def _magnitudes(text: str) -> str:
 
 
 _EXACT_ONE_ARM_RE = re.compile(r"=1\s*\{")
+# An exact-arm label `=N {` as plain text: syntax even where the construct around it is broken
+# (`{N, PLURAL, =0 {…}`, a translated keyword, an arm body lost before `one {`), so _mask_exact_arm_numbers
+# cannot parse it. The ICU check reports the broken construct; its label is not a number.
+_EXACT_ARM_LABEL_TEXT_RE = re.compile(r"(?<![A-Za-z0-9_=<>!])=\d+(?=\s*(?:\{|[A-Za-z]+\s*\{))")
 
 
 def _mask_exact_arm_numbers(text: str, one_is_1: bool = False) -> str:
@@ -490,13 +494,7 @@ def _numeric_faults(original: str, translated: str, lang: str = "") -> list[str]
     Omitting `lang` keeps the original strict behaviour for every existing caller."""
     src, src_disp = _extract_numbers(original)
     tr, tr_disp = _extract_numbers(translated)
-    if src == tr:
-        return []
-    faults: list[str] = []
-    spelled = _spelled_numbers(original)
     base = (lang or "").replace("_", "-").split("-")[0].lower()
-    if base in _COUNTER_LANGS and _INDEFINITE_ARTICLE_RE.search(original):
-        spelled = spelled | {_num_key("1")}
     # `=1 {1 Datei}`: the arm's own number is the case it answers, not a number the translator
     # invented or dropped (round 2, 04.12, item 7). Both sides are read without those digits, so
     # an N added or lost OUTSIDE the arm is still seen when the other side's arm has N as well.
@@ -504,9 +502,18 @@ def _numeric_faults(original: str, translated: str, lang: str = "") -> list[str]
     # The source's `one {1 book}` answered by the translation's `=1 {1 livre}` is that arm as well,
     # whatever the target's `one` covers (corpus, fr).
     one_is_1 = base in _ONE_IS_ONLY_1
-    tr_own = _extract_numbers(_mask_exact_arm_numbers(translated, one_is_1))[0]
-    src_own = _extract_numbers(_mask_exact_arm_numbers(
-        original, one_is_1 or bool(_EXACT_ONE_ARM_RE.search(translated))))[0]
+    tr_own = _extract_numbers(_EXACT_ARM_LABEL_TEXT_RE.sub(
+        " ", _mask_exact_arm_numbers(translated, one_is_1)))[0]
+    src_own = _extract_numbers(_EXACT_ARM_LABEL_TEXT_RE.sub(" ", _mask_exact_arm_numbers(
+        original, one_is_1 or bool(_EXACT_ONE_ARM_RE.search(translated)))))[0]
+    # Compared WITHOUT the arms' own digits (critic, round 2): the raw counts can be equal while
+    # one side's `=1 {1 …}` stands in for a 1 the other side lost or added outside the arm.
+    if src_own == tr_own:
+        return []
+    faults: list[str] = []
+    spelled = _spelled_numbers(original)
+    if base in _COUNTER_LANGS and _INDEFINITE_ARTICLE_RE.search(original):
+        spelled = spelled | {_num_key("1")}
     for num in sorted(set(tr_own - src_own) - spelled):
         faults.append(f"number {tr_disp[num]} appears in the translation but not the source")
     if tr:                                   # skip when the translation spelled every number out

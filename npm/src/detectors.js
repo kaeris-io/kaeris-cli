@@ -268,6 +268,9 @@ function magnitudes(text) {
 // `one` is the integer 1 alone, so a `one` arm of a `plural` without offset is the `=1` arm by
 // another name (item 5) and its 1 is blanked too.
 const EXACT_ONE_ARM_RE = /=1\s*\{/;
+// An exact-arm label `=N {` as plain text: syntax even where the construct around it is broken,
+// so maskExactArmNumbers cannot parse it. The ICU check reports the construct; the label is no number.
+const EXACT_ARM_LABEL_TEXT_RE = /(?<![A-Za-z0-9_=<>!])=\d+(?=\s*(?:\{|[A-Za-z]+\s*\{))/g;
 function maskExactArmNumbers(text, oneIs1 = false) {
   if (!text.includes("{") || (!text.includes("=") && !(oneIs1 && text.includes("one")))) return text;
   const chars = text.split("");
@@ -365,19 +368,22 @@ const INDEFINITE_ARTICLE_RE = re(T.INDEFINITE_ARTICLE_RE);
 function numericFaults(original, translated, lang = "") {
   const [src, srcDisp] = extractNumbers(original);
   const [tr, trDisp] = extractNumbers(translated);
-  const same = src.size === tr.size && [...src].every(([k, v]) => tr.get(k) === v);
-  if (same) return [];
-  const faults = [];
-  let spelled = spelledNumbers(original);
   const base = (lang || "").replace(/_/g, "-").split("-")[0].toLowerCase();
-  if (COUNTER_LANGS.has(base) && INDEFINITE_ARTICLE_RE.test(original)) spelled = new Set([...spelled, numKey("1")]);
   // `=1 {1 Datei}`: the arm's own number is the case it answers, not an invented or dropped one
   // (round 2, 04.12, item 7). Both sides are read without those digits, so an N added or lost
   // outside the arm is still seen. Where `one` is 1 alone, `one {1 utwór}` is that arm (item 5).
   const oneIs1 = ONE_IS_ONLY_1.has(base);
-  const [trOwn] = extractNumbers(maskExactArmNumbers(translated, oneIs1));
+  const [trOwn] = extractNumbers(maskExactArmNumbers(translated, oneIs1).replace(EXACT_ARM_LABEL_TEXT_RE, " "));
   // the source's `one {1 book}` answered by `=1 {1 livre}` is that arm as well (corpus, fr)
-  const [srcOwn] = extractNumbers(maskExactArmNumbers(original, oneIs1 || EXACT_ONE_ARM_RE.test(translated)));
+  const [srcOwn] = extractNumbers(
+    maskExactArmNumbers(original, oneIs1 || EXACT_ONE_ARM_RE.test(translated)).replace(EXACT_ARM_LABEL_TEXT_RE, " "));
+  // Compared WITHOUT the arms' own digits (critic, round 2): the raw counts can be equal while
+  // one side's `=1 {1 …}` stands in for a 1 the other side lost or added outside the arm.
+  const same = srcOwn.size === trOwn.size && [...srcOwn].every(([k, v]) => trOwn.get(k) === v);
+  if (same) return [];
+  const faults = [];
+  let spelled = spelledNumbers(original);
+  if (COUNTER_LANGS.has(base) && INDEFINITE_ARTICLE_RE.test(original)) spelled = new Set([...spelled, numKey("1")]);
   // Counter subtraction: what the translation has more of than the source
   const added = [...trOwn].filter(([k, v]) => v - srcOwn.get(k) > 0).map(([k]) => k).filter((k) => !spelled.has(k));
   for (const num of sorted(added)) faults.push(`number ${trDisp.get(num)} appears in the translation but not the source`);

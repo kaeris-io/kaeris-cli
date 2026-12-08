@@ -140,6 +140,42 @@ def test_source_one_arm_answered_by_an_exact_one_arm_keeps_its_digit():
     assert any("number 2" in m for m in r), r
 
 
+# Critic, round 2: the early exit compared the counts BEFORE the mask, so the digit of one side's
+# exact arm made up for an N lost or added outside the arm and nothing was reported. The counts
+# with and without the arm's own digit differ exactly there.
+def test_arm_digit_on_one_side_does_not_hide_a_lost_digit_outside():
+    r = numbers("1 x {n, plural, =1 {a file} other {# files}}",
+                "{n, plural, =1 {1 Datei} other {# Dateien}}", "de")
+    assert any("number 1 from the source is missing" in m for m in r), r
+    r = numbers("{n, plural, =1 {a file} other {# files}} in 1 folder",
+                "{n, plural, =1 {1 Datei} other {# Dateien}} im Ordner", "de")
+    assert any("number 1 from the source is missing" in m for m in r), r
+
+
+def test_arm_digit_on_one_side_does_not_hide_an_added_digit_outside():
+    r = numbers("{n, plural, =1 {1 file} other {# files}}",
+                "{n, plural, =1 {eine Datei} other {# Dateien}} in 1 Ordner", "de")
+    assert any("number 1 appears" in m for m in r), r
+
+
+def test_source_one_arm_digit_does_not_hide_a_lost_digit_outside():
+    r = numbers("Max 1: {n, plural, one {1 file} other {# files}}",
+                "Max : {n, plural, =1 {1 fichier} other {# fichiers}}", "fr")
+    assert any("number 1 from the source is missing" in m for m in r), r
+
+
+
+def test_label_of_a_broken_construct_is_not_a_number():
+    # The ICU check reports the broken construct; its `=0` label is syntax, not an invented 0.
+    src = "{n, plural, =0 {Nothing} one {# item} other {# items}} in {place}"
+    for tr, lang in [("{N, PLURAL, =0 {NOTHING} ONE {# ITEM} OTHER {# ITEMS}} IN {PLACE}", "pt-BR"),
+                     ("{n, compte, =0 {Nothing} Suivant {# item} Autre {# items}} in {place}", "fr"),
+                     ("{n, plural, =0  one {# item} other {# items}} in {place}", "de")]:
+        assert numbers(src, tr, lang) == [], (tr, numbers(src, tr, lang))
+    # a real 0 in prose is still a number
+    r = numbers("{n, plural, =0 {Nothing} other {# items}}", "{n, plural, =0 {Nichts} other {# Dinge}} (0)", "de")
+    assert any("number 0 appears" in m for m in r), r
+
 # 4. escaped or literal text is not a placeholder ----------------------------------------------
 def ph_issues(src, tgt, lang="es"):
     return C.check_locales({"a": src}, [lang], lambda _l: {"a": tgt})["placeholder_issues"]

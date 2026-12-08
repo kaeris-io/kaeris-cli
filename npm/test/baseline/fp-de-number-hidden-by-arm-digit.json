@@ -1,0 +1,46 @@
+{
+ "json": {
+  "code": 1,
+  "stdout": {
+   "ok": false,
+   "missing": {},
+   "extra": {},
+   "placeholder_issues": [],
+   "missing_files": [],
+   "faults": [
+    {
+     "lang": "de",
+     "key": "a",
+     "msg": "number 1 from the source is missing or changed in the translation",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "b",
+     "msg": "number 1 from the source is missing or changed in the translation",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "c",
+     "msg": "number 1 appears in the translation but not the source",
+     "severity": "error"
+    }
+   ],
+   "warnings": [
+    {
+     "lang": "de",
+     "msg": "c: translation +15 characters vs source — may overflow UI",
+     "severity": "warn"
+    }
+   ]
+  },
+  "stderr": ""
+ },
+ "human": {
+  "code": 1,
+  "stdout": "",
+  "stderr": "✗ de: 3 translation fault(s):\n    a: number 1 from the source is missing or changed in the translation\n    b: number 1 from the source is missing or changed in the translation\n    c: number 1 appears in the translation but not the source\n! de: 1 warning(s):\n    : c: translation +15 characters vs source — may overflow UI\n✗ 3 translation faults\n"
+ },
+ "sarif": null
+}

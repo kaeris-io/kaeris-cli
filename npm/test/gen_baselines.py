@@ -513,6 +513,15 @@ case("fp-de-digit-of-exact-arm", {"en.json": J({"a": "{n, plural, =1 {a file} ot
 case("fp-de-number-outside-exact-arm", {"en.json": J({"a": "{n, plural, =1 {a file} other {# files}} in the folder", "b": "{n, plural, =1 {a file} other {# files}}"}),
                                         "de.json": J({"a": "{n, plural, =1 {1 Datei} other {# Dateien}} in 5 Ordnern", "b": "{n, plural, =1 {2 Dateien} other {# Dateien}}"})},
      ["--source", "en.json", "--langs", "de"])
+# round 3 (08.12): one side's arm digit must not make up for a 1 lost or added outside the arm
+case("fp-de-number-hidden-by-arm-digit",
+     {"en.json": J({"a": "1 x {n, plural, =1 {a file} other {# files}}",
+                    "b": "{n, plural, =1 {a file} other {# files}} in 1 folder",
+                    "c": "{n, plural, =1 {1 file} other {# files}}"}),
+      "de.json": J({"a": "{n, plural, =1 {1 Datei} other {# Dateien}}",
+                    "b": "{n, plural, =1 {1 Datei} other {# Dateien}} im Ordner",
+                    "c": "{n, plural, =1 {eine Datei} other {# Dateien}} in 1 Ordner"})},
+     ["--source", "en.json", "--langs", "de"])
 # round 2 (04.12), item 4: escaped or literal text is not a placeholder; a really lost one still is
 case("fp-es-escaped-literal-text",
      {"en.json": J({"vue": "{'{'}Notes{'}'}", "at": "Mail {'@'} {name}", "icu": "Type '{'name'}' to insert {user}",
