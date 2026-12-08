@@ -178,6 +178,58 @@ def test_label_of_a_broken_construct_is_not_a_number():
     r = numbers("{n, plural, =0 {Nothing} other {# items}}", "{n, plural, =0 {Nichts} other {# Dinge}} (0)", "de")
     assert any("number 0 appears" in m for m in r), r
 
+
+# Critic, round 3: the plain-text label `= N {` was blanked anywhere, so a real number in prose
+# before a placeholder (`1 {base} = 40 {quote}`) vanished on both sides. 0.2.49 reported each of
+# these; the label is syntax only at the arm level of an ICU construct `{arg, word, …}`.
+def test_prose_equals_number_before_a_placeholder_is_a_number():
+    for src, tr, lang, added, lost in [
+            ("1 {base} = 40 {quote}", "1 {base} = 4 {quote}", "de", "4", "40"),
+            ("Price = 10 {currency}", "Preis = 100 {currency}", "de", "100", "10"),
+            ("Rate {x}", "Rate = 5 {x}", "de", "5", None),
+            ("Total = 5 USD {suffix}", "Gesamt = 50 USD {suffix}", "de", "50", "5"),
+            ("Total =\n5 {unit}", "Gesamt =\n7 {unit}", "de", "7", "5"),
+            ("Speed = 5 {unit}", "Tempo = 6 {unit}", "de", "6", "5"),
+            ("Limit = 5 {unit}", "الحد = ٦ {unit}", "ar", "٦", "5")]:
+        r = numbers(src, tr, lang)
+        assert any(f"number {added} appears" in m for m in r), (tr, r)
+        if lost:
+            assert any(f"number {lost} from the source is missing" in m for m in r), (tr, r)
+
+
+def test_native_digits_after_equals_are_the_same_number_in_every_port():
+    # The label pattern reads ASCII digits only, in Python as in JavaScript (`\d` was Unicode in
+    # Python and ASCII in JavaScript, so ۵ was a label in one port and a number in the other).
+    # Outside a construct nothing is a label: 5 and ۵ / ٥ / ५ are one value, as 0.2.49 said.
+    for tr, lang in [("حد = ۵ {unit}", "fa"), ("الحد = ٥ {unit}", "ar"), ("सीमा = ५ {unit}", "hi")]:
+        assert numbers("Limit = 5 {unit}", tr, lang) == [], (tr, numbers("Limit = 5 {unit}", tr, lang))
+
+
+def test_label_of_a_construct_with_a_translated_keyword_is_not_a_number():
+    # corpus rows: the keyword and the separators translated, the construct left unclosed
+    for src, tr, lang in [
+            ("{count, number, =0} no photos in this area", "{count, number, =0}這個區域裡面沒有照片", "zh-Hant"),
+            ("{number, plural, =0 {# user} one {# user} other {# users}}",
+             "{number، plural، = 0 {# user} واحد {# user} آخر {# users}}", "ar"),
+            ("{number, plural, =0 {# users} one {# user} other {# users}} with this role",
+             "{സംഖ്യ, ബഹുവചനം, = 0 {# ഉപയോക്താക്കൾ} ഈ റോളുള്ള ഒരു {# ഉപയോക്താവ്} മറ്റൊരാൾ {# ഉപയോക്താക്കൾ}", "ml")]:
+        assert numbers(src, tr, lang) == [], (tr, numbers(src, tr, lang))
+
+
+def test_broken_construct_label_does_not_hide_a_lost_number_beside_it():
+    r = numbers("{n, plural, =0 {Nothing} other {# items}} max 5",
+                "{n, plural, = 0 {Nichts} other {# Dinge}} max", "de")
+    assert any("number 5 from the source is missing" in m for m in r), r
+
+
+def test_label_blanking_is_linear_on_long_strings():
+    import time
+    for s in ["{a, b, " * 30000, "{a, b, =1 {" * 20000, ", =1 x" * 30000, "{" * 100000 + "=1 {" * 20000,
+              "{a, plural, " + " " * 200000 + "=1 {", "{a, b, " + "}" * 200000]:
+        t = time.perf_counter()
+        D._numeric_faults(s, s + " 7", "de")
+        assert time.perf_counter() - t < 2, s[:20]
+
 # 4. escaped or literal text is not a placeholder ----------------------------------------------
 def ph_issues(src, tgt, lang="es"):
     return C.check_locales({"a": src}, [lang], lambda _l: {"a": tgt})["placeholder_issues"]

@@ -522,6 +522,39 @@ case("fp-de-number-hidden-by-arm-digit",
                     "b": "{n, plural, =1 {1 Datei} other {# Dateien}} im Ordner",
                     "c": "{n, plural, =1 {eine Datei} other {# Dateien}} in 1 Ordner"})},
      ["--source", "en.json", "--langs", "de"])
+# the source's `one {1 file}` answered by `=1 {1 fichier}` must not make up for the 1 lost before it
+case("fp-fr-number-hidden-by-source-one-arm",
+     {"en.json": J({"a": "Max 1: {n, plural, one {1 file} other {# files}}"}),
+      "fr.json": J({"a": "Max : {n, plural, =1 {1 fichier} other {# fichiers}}"})},
+     ["--source", "en.json", "--langs", "fr"])
+# round 4 (08.12): `= N {` is an arm label only at the arm level of an ICU construct `{arg, word, …}`;
+# in prose before a placeholder it is a number (0.2.49 reported each of these)
+case("fp-de-prose-equals-number-is-a-number",
+     {"en.json": J({"a": "1 {base} = 40 {quote}", "b": "Price = 10 {currency}", "c": "Rate {x}",
+                    "d": "Total = 5 USD {suffix}", "e": "Total =\n5 {unit}", "f": "Speed = 5 {unit}"}),
+      "de.json": J({"a": "1 {base} = 4 {quote}", "b": "Preis = 100 {currency}", "c": "Rate = 5 {x}",
+                    "d": "Gesamt = 50 USD {suffix}", "e": "Gesamt =\n7 {unit}", "f": "Tempo = 6 {unit}"})},
+     ["--source", "en.json", "--langs", "de"])
+# ASCII digits only in the label, in every port: 5 and ۵ / ٥ / ५ are one value, ٦ is another
+case("fp-native-digits-after-equals",
+     {"en.json": J({"a": "Limit = 5 {unit}", "b": "Limit = 5 {unit}"}),
+      "fa.json": J({"a": "حد = ۵ {unit}", "b": "حد = ۵ {unit}"}),
+      "ar.json": J({"a": "الحد = ٥ {unit}", "b": "الحد = ٦ {unit}"}),
+      "hi.json": J({"a": "सीमा = ५ {unit}", "b": "सीमा = ५ {unit}"})},
+     ["--source", "en.json", "--langs", "fa,ar,hi"])
+# corpus rows: the keyword and separators translated, the construct unclosed; its label is syntax
+case("fp-zh-hant-label-of-unclosed-construct",
+     {"en.json": J({"a": "{count, number, =0} no photos in this area"}),
+      "zh-Hant.json": J({"a": "{count, number, =0}這個區域裡面沒有照片"})},
+     ["--source", "en.json", "--langs", "zh-Hant"])
+case("fp-ar-label-of-translated-construct",
+     {"en.json": J({"a": "{number, plural, =0 {# user} one {# user} other {# users}}"}),
+      "ar.json": J({"a": "{number، plural، = 0 {# user} واحد {# user} آخر {# users}}"})},
+     ["--source", "en.json", "--langs", "ar"])
+case("fp-ml-label-of-translated-construct",
+     {"en.json": J({"a": "{number, plural, =0 {# users} one {# user} other {# users}} with this role"}),
+      "ml.json": J({"a": "{സംഖ്യ, ബഹുവചനം, = 0 {# ഉപയോക്താക്കൾ} ഈ റോളുള്ള ഒരു {# ഉപയോക്താവ്} മറ്റൊരാൾ {# ഉപയോക്താക്കൾ}"})},
+     ["--source", "en.json", "--langs", "ml"])
 # round 2 (04.12), item 4: escaped or literal text is not a placeholder; a really lost one still is
 case("fp-es-escaped-literal-text",
      {"en.json": J({"vue": "{'{'}Notes{'}'}", "at": "Mail {'@'} {name}", "icu": "Type '{'name'}' to insert {user}",
