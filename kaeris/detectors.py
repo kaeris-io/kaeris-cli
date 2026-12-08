@@ -8,6 +8,7 @@ from __future__ import annotations   # keeps `list[str] | None` hints from being
                                      # the package advertises >=3.8 and `kaeris check` must run
                                      # wherever pip let it install.
 import re
+import bisect
 import collections
 
 # Placeholders, longest/most-specific forms FIRST so e.g. {{name}} isn't split into {name}
@@ -316,7 +317,60 @@ _EXACT_ONE_ARM_RE = re.compile(r"=1\s*\{")
 # An exact-arm label `=N {` as plain text: syntax even where the construct around it is broken
 # (`{N, PLURAL, =0 {…}`, `= 0 {`, `=0}`, a translated keyword, an arm body lost before `one {`), so _mask_exact_arm_numbers
 # cannot parse it. The ICU check reports the broken construct; its label is not a number.
-_EXACT_ARM_LABEL_TEXT_RE = re.compile(r"(?<![A-Za-z0-9_=<>!])=\s*\d+(?=\s*(?:[{}]|[A-Za-z]+\s*\{))")
+# ASCII digits only, as in the JavaScript port (Python's `\d` also reads ۵ and ५).
+_EXACT_ARM_LABEL_TEXT_RE = re.compile(r"(?<![A-Za-z0-9_=<>!])=\s*[0-9]+(?=\s*(?:[{}]|[A-Za-z]+\s*\{))")
+# The head of an ICU construct, its keyword in any language: `{n, plural,`, `{N, PLURAL,`,
+# `{number، plural،`, `{സംഖ്യ, ബഹുവചനം,`, `{count, number,`.
+_ICU_OPENER_RE = re.compile(r"\{\s*[^\s{},،]+\s*[,،]\s*[^\s{},،]+\s*[,،]")
+_BRACE_RE = re.compile(r"[{}]")
+
+
+def _blank_construct_labels(text: str) -> str:
+    """`text` with each plain-text label `=N` / `= N` blanked where it stands at the arm level
+    of an ICU construct: the innermost open brace is a construct's own `{arg, word,` (a construct
+    never closed runs to the end of the text) and the last non-space character before the label
+    is `,`, `،` or `}`. Anywhere else `= 40 {quote}` is prose and 40 is a number (critic, round 3).
+    One pass over the braces, so a long text costs milliseconds."""
+    openers = {m.start() for m in _ICU_OPENER_RE.finditer(text)}
+    if not openers:
+        return text
+    starts: list[int] = []                    # spans [start, end) at a construct's arm level
+    ends: list[int] = []
+    stack: list[bool] = []
+    for m in _BRACE_RE.finditer(text):
+        i = m.start()
+        was = bool(stack) and stack[-1]
+        if text[i] == "{":
+            stack.append(i in openers)
+        elif stack:
+            stack.pop()
+        now = bool(stack) and stack[-1]
+        if was and not now:
+            ends.append(i)
+        elif now and not was:
+            starts.append(i + 1)
+    if len(ends) < len(starts):
+        ends.append(len(text))
+    if not starts:
+        return text
+    out: list[str] = []
+    last = 0
+    for m in _EXACT_ARM_LABEL_TEXT_RE.finditer(text):
+        k = bisect.bisect_right(starts, m.start()) - 1
+        if k < 0 or m.start() >= ends[k]:
+            continue
+        j = m.start() - 1
+        while j >= 0 and text[j].isspace():
+            j -= 1
+        if j < 0 or text[j] not in ",،}":
+            continue
+        out.append(text[last:m.start()])
+        out.append(" ")
+        last = m.end()
+    if not out:
+        return text
+    out.append(text[last:])
+    return "".join(out)
 
 
 def _mask_exact_arm_numbers(text: str, one_is_1: bool = False) -> str:
@@ -502,9 +556,9 @@ def _numeric_faults(original: str, translated: str, lang: str = "") -> list[str]
     # The source's `one {1 book}` answered by the translation's `=1 {1 livre}` is that arm as well,
     # whatever the target's `one` covers (corpus, fr).
     one_is_1 = base in _ONE_IS_ONLY_1
-    tr_own = _extract_numbers(_EXACT_ARM_LABEL_TEXT_RE.sub(
-        " ", _mask_exact_arm_numbers(translated, one_is_1)))[0]
-    src_own = _extract_numbers(_EXACT_ARM_LABEL_TEXT_RE.sub(" ", _mask_exact_arm_numbers(
+    tr_own = _extract_numbers(_blank_construct_labels(
+        _mask_exact_arm_numbers(translated, one_is_1)))[0]
+    src_own = _extract_numbers(_blank_construct_labels(_mask_exact_arm_numbers(
         original, one_is_1 or bool(_EXACT_ONE_ARM_RE.search(translated)))))[0]
     # Compared WITHOUT the arms' own digits (critic, round 2): the raw counts can be equal while
     # one side's `=1 {1 …}` stands in for a 1 the other side lost or added outside the arm.
