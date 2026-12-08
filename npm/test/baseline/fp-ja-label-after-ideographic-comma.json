@@ -1,0 +1,63 @@
+{
+ "json": {
+  "code": 1,
+  "stdout": {
+   "ok": false,
+   "missing": {},
+   "extra": {},
+   "placeholder_issues": [
+    {
+     "lang": "ja",
+     "key": "a",
+     "missing": [
+      "{n}"
+     ],
+     "added": [
+      "{n、plural、=0 {項目なし} other {# 項目}"
+     ]
+    }
+   ],
+   "missing_files": [],
+   "faults": [
+    {
+     "lang": "ja",
+     "key": "a",
+     "msg": "lost placeholder {n}",
+     "severity": "error"
+    },
+    {
+     "lang": "ja",
+     "key": "a",
+     "msg": "invented placeholder {項目なし} (not in source)",
+     "severity": "error"
+    },
+    {
+     "lang": "ja",
+     "key": "a",
+     "msg": "ICU plural/select construct dropped or broken (1 in source, 0 in translation)",
+     "severity": "error"
+    },
+    {
+     "lang": "ja",
+     "key": "a",
+     "msg": "ICU exact-match branch =0 {…} was dropped in the translation",
+     "severity": "error"
+    }
+   ],
+   "warnings": [
+    {
+     "lang": "ja",
+     "msg": "a: translation +25 characters vs source — may overflow UI",
+     "severity": "warn"
+    }
+   ]
+  },
+  "stderr": ""
+ },
+ "human": {
+  "code": 1,
+  "stdout": "",
+  "stderr": "✗ ja: 1 placeholder mismatch(es):\n    a: missing ['{n}'], added ['{n、plural、=0 {項目なし} other {# 項目}']\n✗ ja: 4 translation fault(s):\n    a: lost placeholder {n}\n    a: invented placeholder {項目なし} (not in source)\n    a: ICU plural/select construct dropped or broken (1 in source, 0 in translation)\n    a: ICU exact-match branch =0 {…} was dropped in the translation\n! ja: 1 warning(s):\n    : a: translation +25 characters vs source — may overflow UI\n✗ 1 placeholder mismatch, 4 translation faults\n"
+ },
+ "sarif": null
+}

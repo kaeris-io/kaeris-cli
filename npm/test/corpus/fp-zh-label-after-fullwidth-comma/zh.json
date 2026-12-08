@@ -1,0 +1,4 @@
+{
+  "a": "{n，plural，=0 {没有项目} other {# 个项目}}",
+  "b": "{n，plural，=0 {无} other {#}} 共 6 {unit}"
+}

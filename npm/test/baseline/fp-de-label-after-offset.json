@@ -1,0 +1,80 @@
+{
+ "json": {
+  "code": 1,
+  "stdout": {
+   "ok": false,
+   "missing": {},
+   "extra": {},
+   "placeholder_issues": [
+    {
+     "lang": "de",
+     "key": "a",
+     "missing": [
+      "{n}"
+     ],
+     "added": [
+      "{N}"
+     ]
+    }
+   ],
+   "missing_files": [],
+   "faults": [
+    {
+     "lang": "de",
+     "key": "a",
+     "msg": "lost placeholder {n}",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "a",
+     "msg": "invented placeholder {NIEMAND} (not in source)",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "a",
+     "msg": "ICU plural/select construct dropped or broken (1 in source, 0 in translation)",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "a",
+     "msg": "ICU exact-match branch =0 {…} was dropped in the translation",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "b",
+     "msg": "ICU exact-match branch =0 {…} was dropped in the translation",
+     "severity": "error"
+    }
+   ],
+   "warnings": [
+    {
+     "lang": "de",
+     "key": "b",
+     "msg": "ICU plural is missing the one form(s) de requires",
+     "severity": "warn"
+    },
+    {
+     "lang": "de",
+     "msg": "inconsistent translation of \"{n, plural, offset:1 =0 {nobody} other {# people}}\" across 2 keys: {N, PLURAL, offset:1 =0 {NIEMAND} other {# LEUTE}}, {n, plural, offset:1 = 0 {niemand} other {# Leute}}",
+     "severity": "warn"
+    },
+    {
+     "lang": "de",
+     "msg": "a: translation +42 characters vs source — may overflow UI",
+     "severity": "warn"
+    }
+   ]
+  },
+  "stderr": ""
+ },
+ "human": {
+  "code": 1,
+  "stdout": "",
+  "stderr": "✗ de: 1 placeholder mismatch(es):\n    a: missing ['{n}'], added ['{N}']\n✗ de: 5 translation fault(s):\n    a: lost placeholder {n}\n    a: invented placeholder {NIEMAND} (not in source)\n    a: ICU plural/select construct dropped or broken (1 in source, 0 in translation)\n    a: ICU exact-match branch =0 {…} was dropped in the translation\n    b: ICU exact-match branch =0 {…} was dropped in the translation\n! de: 3 warning(s):\n    b: ICU plural is missing the one form(s) de requires\n    : inconsistent translation of \"{n, plural, offset:1 =0 {nobody} other {# people}}\" across 2 keys: {N, PLURAL, offset:1 =0 {NIEMAND} other {# LEUTE}}, {n, plural, offset:1 = 0 {niemand} other {# Leute}}\n    : a: translation +42 characters vs source — may overflow UI\n✗ 1 placeholder mismatch, 5 translation faults\n"
+ },
+ "sarif": null
+}

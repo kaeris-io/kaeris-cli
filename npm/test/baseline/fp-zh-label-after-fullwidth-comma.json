@@ -1,0 +1,114 @@
+{
+ "json": {
+  "code": 1,
+  "stdout": {
+   "ok": false,
+   "missing": {},
+   "extra": {},
+   "placeholder_issues": [
+    {
+     "lang": "zh",
+     "key": "a",
+     "missing": [
+      "{n}"
+     ],
+     "added": [
+      "{n，plural，=0 {没有项目} other {# 个项目}"
+     ]
+    },
+    {
+     "lang": "zh",
+     "key": "b",
+     "missing": [
+      "{n}"
+     ],
+     "added": [
+      "{n，plural，=0 {无} other {#}"
+     ]
+    }
+   ],
+   "missing_files": [],
+   "faults": [
+    {
+     "lang": "zh",
+     "key": "a",
+     "msg": "lost placeholder {n}",
+     "severity": "error"
+    },
+    {
+     "lang": "zh",
+     "key": "a",
+     "msg": "invented placeholder {没有项目} (not in source)",
+     "severity": "error"
+    },
+    {
+     "lang": "zh",
+     "key": "a",
+     "msg": "ICU plural/select construct dropped or broken (1 in source, 0 in translation)",
+     "severity": "error"
+    },
+    {
+     "lang": "zh",
+     "key": "a",
+     "msg": "ICU exact-match branch =0 {…} was dropped in the translation",
+     "severity": "error"
+    },
+    {
+     "lang": "zh",
+     "key": "b",
+     "msg": "lost placeholder {n}",
+     "severity": "error"
+    },
+    {
+     "lang": "zh",
+     "key": "b",
+     "msg": "invented placeholder {无} (not in source)",
+     "severity": "error"
+    },
+    {
+     "lang": "zh",
+     "key": "b",
+     "msg": "number 6 appears in the translation but not the source",
+     "severity": "error"
+    },
+    {
+     "lang": "zh",
+     "key": "b",
+     "msg": "number 5 from the source is missing or changed in the translation",
+     "severity": "error"
+    },
+    {
+     "lang": "zh",
+     "key": "b",
+     "msg": "ICU plural/select construct dropped or broken (1 in source, 0 in translation)",
+     "severity": "error"
+    },
+    {
+     "lang": "zh",
+     "key": "b",
+     "msg": "ICU exact-match branch =0 {…} was dropped in the translation",
+     "severity": "error"
+    }
+   ],
+   "warnings": [
+    {
+     "lang": "zh",
+     "msg": "a: translation +26 characters vs source — may overflow UI",
+     "severity": "warn"
+    },
+    {
+     "lang": "zh",
+     "msg": "b: translation +100% vs source (typical +-60%) — may overflow UI",
+     "severity": "warn"
+    }
+   ]
+  },
+  "stderr": ""
+ },
+ "human": {
+  "code": 1,
+  "stdout": "",
+  "stderr": "✗ zh: 2 placeholder mismatch(es):\n    a: missing ['{n}'], added ['{n，plural，=0 {没有项目} other {# 个项目}']\n    b: missing ['{n}'], added ['{n，plural，=0 {无} other {#}']\n✗ zh: 10 translation fault(s):\n    a: lost placeholder {n}\n    a: invented placeholder {没有项目} (not in source)\n    a: ICU plural/select construct dropped or broken (1 in source, 0 in translation)\n    a: ICU exact-match branch =0 {…} was dropped in the translation\n    b: lost placeholder {n}\n    b: invented placeholder {无} (not in source)\n    b: number 6 appears in the translation but not the source\n    b: number 5 from the source is missing or changed in the translation\n    b: ICU plural/select construct dropped or broken (1 in source, 0 in translation)\n    b: ICU exact-match branch =0 {…} was dropped in the translation\n! zh: 2 warning(s):\n    : a: translation +26 characters vs source — may overflow UI\n    : b: translation +100% vs source (typical +-60%) — may overflow UI\n✗ 2 placeholder mismatches, 10 translation faults\n"
+ },
+ "sarif": null
+}

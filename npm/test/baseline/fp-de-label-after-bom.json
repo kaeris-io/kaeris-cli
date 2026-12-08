@@ -1,0 +1,52 @@
+{
+ "json": {
+  "code": 1,
+  "stdout": {
+   "ok": false,
+   "missing": {},
+   "extra": {},
+   "placeholder_issues": [],
+   "missing_files": [],
+   "faults": [
+    {
+     "lang": "de",
+     "key": "a",
+     "msg": "ICU exact-match branch =0 {…} was dropped in the translation",
+     "severity": "error"
+    },
+    {
+     "lang": "de",
+     "key": "b",
+     "msg": "ICU exact-match branch =0 {…} was dropped in the translation",
+     "severity": "error"
+    }
+   ],
+   "warnings": [
+    {
+     "lang": "de",
+     "key": "a",
+     "msg": "ICU plural is missing the one form(s) de requires",
+     "severity": "warn"
+    },
+    {
+     "lang": "de",
+     "key": "b",
+     "msg": "ICU plural is missing the one form(s) de requires",
+     "severity": "warn"
+    },
+    {
+     "lang": "de",
+     "msg": "inconsistent translation of \"{n, plural, =0 {none} other {#}}\" across 2 keys: {n, plural,﻿= 0 {kein} other {#}}, {n, plural,​= 0 {kein} other {#}}",
+     "severity": "warn"
+    }
+   ]
+  },
+  "stderr": ""
+ },
+ "human": {
+  "code": 1,
+  "stdout": "",
+  "stderr": "✗ de: 2 translation fault(s):\n    a: ICU exact-match branch =0 {…} was dropped in the translation\n    b: ICU exact-match branch =0 {…} was dropped in the translation\n! de: 3 warning(s):\n    a: ICU plural is missing the one form(s) de requires\n    b: ICU plural is missing the one form(s) de requires\n    : inconsistent translation of \"{n, plural, =0 {none} other {#}}\" across 2 keys: {n, plural,﻿= 0 {kein} other {#}}, {n, plural,​= 0 {kein} other {#}}\n✗ 2 translation faults\n"
+ },
+ "sarif": null
+}

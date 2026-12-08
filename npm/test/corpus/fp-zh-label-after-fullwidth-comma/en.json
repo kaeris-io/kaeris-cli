@@ -1,0 +1,4 @@
+{
+  "a": "{n, plural, =0 {No items} other {# items}}",
+  "b": "{n, plural, =0 {none} other {#}} total 5 {unit}"
+}

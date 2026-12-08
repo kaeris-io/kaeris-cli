@@ -1,0 +1,6 @@
+{
+  "a": "{n, plural, one {a '{' b} other {#}} = 5 {unit}",
+  "b": "{n, plural, one {#} other {#}} = 5 {unit}",
+  "c": "{n, plural, one {l''{x}} other {#}} = 5 {unit}",
+  "d": "{n, plural, =0 {a '{' b} other {#}}"
+}

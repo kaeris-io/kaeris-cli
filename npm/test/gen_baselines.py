@@ -547,6 +547,40 @@ case("fp-de-number-seen-only-after-arm-mask",
      {"en.json": J({"a": "{n, plural, =1 {one {x}} other {#}}", "b": "{n, select, =5 {name} 3}"}),
       "de.json": J({"a": "{n, plural, =1 {x} 2 other {#}}", "b": "{n, select, =5 {a}}"})},
      ["--source", "en.json", "--langs", "de"])
+# round 5 (08.12): an ICU-quoted `'{'` is text, so the construct closes and `= 6 {unit}` after it
+# is prose (0.2.49 reported it); `''` and `it's` open no quote
+case("fp-de-quoted-brace-prose-after-construct",
+     {"en.json": J({"a": "{n, plural, one {a '{' b} other {#}} = 5 {unit}",
+                    "b": "{n, plural, one {#} other {#}} = 5 {unit}",
+                    "c": "{n, plural, one {l''{x}} other {#}} = 5 {unit}",
+                    "d": "{n, plural, =0 {a '{' b} other {#}}"}),
+      "de.json": J({"a": "{n, plural, one {a '{' b} other {#}} = 6 {unit}",
+                    "b": "{n, plural, one {a '{' b} other {#}} = 6 {unit}",
+                    "c": "{n, plural, one {l''{x}} other {#}} = 6 {unit}",
+                    "d": "{n, plural, = 0 {a '{' b} other {#}}"})},
+     ["--source", "en.json", "--langs", "de"])
+# one set of spaces in every port: U+FEFF is JavaScript `\s` but not Python's isspace
+case("fp-de-label-after-bom",
+     {"en.json": J({"a": "{n, plural, =0 {none} other {#}}", "b": "{n, plural, =0 {none} other {#}}"}),
+      "de.json": J({"a": "{n, plural,﻿= 0 {kein} other {#}}", "b": "{n, plural,​= 0 {kein} other {#}}"})},
+     ["--source", "en.json", "--langs", "de"])
+# fullwidth / ideographic commas and offset:N in the head of a construct
+case("fp-zh-label-after-fullwidth-comma",
+     {"en.json": J({"a": "{n, plural, =0 {No items} other {# items}}",
+                    "b": "{n, plural, =0 {none} other {#}} total 5 {unit}"}),
+      "zh.json": J({"a": "{n，plural，=0 {没有项目} other {# 个项目}}",
+                    "b": "{n，plural，=0 {无} other {#}} 共 6 {unit}"})},
+     ["--source", "en.json", "--langs", "zh"])
+case("fp-ja-label-after-ideographic-comma",
+     {"en.json": J({"a": "{n, plural, =0 {No items} other {# items}}"}),
+      "ja.json": J({"a": "{n、plural、=0 {項目なし} other {# 項目}}"})},
+     ["--source", "en.json", "--langs", "ja"])
+case("fp-de-label-after-offset",
+     {"en.json": J({"a": "{n, plural, offset:1 =0 {nobody} other {# people}}",
+                    "b": "{n, plural, offset:1 =0 {nobody} other {# people}}"}),
+      "de.json": J({"a": "{N, PLURAL, offset:1 =0 {NIEMAND} other {# LEUTE}}",
+                    "b": "{n, plural, offset:1 = 0 {niemand} other {# Leute}}"})},
+     ["--source", "en.json", "--langs", "de"])
 # corpus rows: the keyword and separators translated, the construct unclosed; its label is syntax
 case("fp-zh-hant-label-of-unclosed-construct",
      {"en.json": J({"a": "{count, number, =0} no photos in this area"}),

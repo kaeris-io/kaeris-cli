@@ -1,0 +1,4 @@
+{
+  "a": "{n, plural, offset:1 =0 {nobody} other {# people}}",
+  "b": "{n, plural, offset:1 =0 {nobody} other {# people}}"
+}

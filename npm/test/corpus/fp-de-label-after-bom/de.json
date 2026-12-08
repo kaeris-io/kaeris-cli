@@ -1,0 +1,4 @@
+{
+  "a": "{n, plural,﻿= 0 {kein} other {#}}",
+  "b": "{n, plural,​= 0 {kein} other {#}}"
+}
