@@ -270,7 +270,53 @@ function magnitudes(text) {
 const EXACT_ONE_ARM_RE = /=1\s*\{/;
 // An exact-arm label `=N {` as plain text: syntax even where the construct around it is broken,
 // so maskExactArmNumbers cannot parse it. The ICU check reports the construct; the label is no number.
-const EXACT_ARM_LABEL_TEXT_RE = /(?<![A-Za-z0-9_=<>!])=\s*\d+(?=\s*(?:[{}]|[A-Za-z]+\s*\{))/g;
+// ASCII digits only, as in the Python port.
+const EXACT_ARM_LABEL_TEXT_RE = /(?<![A-Za-z0-9_=<>!])=\s*[0-9]+(?=\s*(?:[{}]|[A-Za-z]+\s*\{))/g;
+// The head of an ICU construct, its keyword in any language: `{n, plural,`, `{number، plural،`.
+const ICU_OPENER_RE = /\{\s*[^\s{},،]+\s*[,،]\s*[^\s{},،]+\s*[,،]/g;
+// `text` with each plain-text label `=N` / `= N` blanked where it stands at the arm level of an ICU
+// construct: the innermost open brace is a construct's own `{arg, word,` (an unclosed construct runs
+// to the end) and the last non-space character before the label is `,`, `،` or `}`. Anywhere else
+// `= 40 {quote}` is prose and 40 is a number (critic, round 3). One pass over the braces.
+function blankConstructLabels(text) {
+  const openers = new Set();
+  for (const m of text.matchAll(ICU_OPENER_RE)) openers.add(m.index);
+  if (!openers.size) return text;
+  const starts = [];
+  const ends = [];
+  const stack = [];
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c !== "{" && c !== "}") continue;
+    const was = stack.length > 0 && stack[stack.length - 1];
+    if (c === "{") stack.push(openers.has(i));
+    else if (stack.length) stack.pop();
+    const now = stack.length > 0 && stack[stack.length - 1];
+    if (was && !now) ends.push(i);
+    else if (now && !was) starts.push(i + 1);
+  }
+  if (ends.length < starts.length) ends.push(text.length);
+  if (!starts.length) return text;
+  let out = "";
+  let last = 0;
+  for (const m of text.matchAll(EXACT_ARM_LABEL_TEXT_RE)) {
+    let lo = 0;
+    let hi = starts.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (starts[mid] <= m.index) lo = mid + 1;
+      else hi = mid;
+    }
+    const k = lo - 1;
+    if (k < 0 || m.index >= ends[k]) continue;
+    let j = m.index - 1;
+    while (j >= 0 && /\s/.test(text[j])) j -= 1;
+    if (j < 0 || !",،}".includes(text[j])) continue;
+    out += text.slice(last, m.index) + " ";
+    last = m.index + m[0].length;
+  }
+  return last ? out + text.slice(last) : text;
+}
 function maskExactArmNumbers(text, oneIs1 = false) {
   if (!text.includes("{") || (!text.includes("=") && !(oneIs1 && text.includes("one")))) return text;
   const chars = text.split("");
@@ -373,10 +419,10 @@ function numericFaults(original, translated, lang = "") {
   // (round 2, 04.12, item 7). Both sides are read without those digits, so an N added or lost
   // outside the arm is still seen. Where `one` is 1 alone, `one {1 utwór}` is that arm (item 5).
   const oneIs1 = ONE_IS_ONLY_1.has(base);
-  const [trOwn] = extractNumbers(maskExactArmNumbers(translated, oneIs1).replace(EXACT_ARM_LABEL_TEXT_RE, " "));
+  const [trOwn] = extractNumbers(blankConstructLabels(maskExactArmNumbers(translated, oneIs1)));
   // the source's `one {1 book}` answered by `=1 {1 livre}` is that arm as well (corpus, fr)
   const [srcOwn] = extractNumbers(
-    maskExactArmNumbers(original, oneIs1 || EXACT_ONE_ARM_RE.test(translated)).replace(EXACT_ARM_LABEL_TEXT_RE, " "));
+    blankConstructLabels(maskExactArmNumbers(original, oneIs1 || EXACT_ONE_ARM_RE.test(translated))));
   // Compared WITHOUT the arms' own digits (critic, round 2): the raw counts can be equal while
   // one side's `=1 {1 …}` stands in for a 1 the other side lost or added outside the arm.
   const same = srcOwn.size === trOwn.size && [...srcOwn].every(([k, v]) => trOwn.get(k) === v);
