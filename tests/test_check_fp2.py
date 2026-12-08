@@ -286,3 +286,48 @@ def test_number_seen_only_after_the_arm_mask_is_named_not_a_crash():
     assert r == ["number 2 appears in the translation but not the source"], r
     r = numbers("{n, select, =5 {name} 3}", "{n, select, =5 {a}}", "de")
     assert r == ["number 3 from the source is missing or changed in the translation"], r
+
+
+LOST5 = "number 5 from the source is missing or changed in the translation"
+ADDED6 = "number 6 appears in the translation but not the source"
+
+
+def test_quoted_brace_does_not_hide_prose_after_the_construct():
+    # Critic, round 4: `'{'` is a quoted literal in ICU, not an open brace; counted as one, the
+    # construct never closed and `= 5 {unit}` after it read as its arm label (0.2.49 reported it)
+    q = "{n, plural, one {a '{' b} other {#}}"
+    r = numbers(q + " = 5 {unit}", q + " = 6 {unit}", "de")
+    assert ADDED6 in r and LOST5 in r, r
+    r = numbers("{n, plural, one {#} other {#}} = 5 {unit}", q + " = 6 {unit}", "de")
+    assert ADDED6 in r and LOST5 in r, r
+    # `''` is a literal apostrophe and opens no quote; `'` before a letter is a literal too
+    for q in ("{n, plural, one {l''{x}} other {#}}", "{n, plural, one {it's {x}} other {#}}"):
+        r = numbers(q + " = 5 {unit}", q + " = 6 {unit}", "de")
+        assert ADDED6 in r and LOST5 in r, (q, r)
+    # a quoted brace inside an arm keeps the construct whole: its labels are still syntax
+    r = numbers("{n, plural, =0 {a '{' b} other {#}}", "{n, plural, = 0 {a '{' b} other {#}}", "de")
+    assert not any("number 0" in m for m in r), r
+
+
+def test_one_set_of_spaces_around_a_label_in_every_port():
+    # Critic, round 4: U+FEFF is `\s` in JavaScript but not str.isspace in Python
+    for ws in ("﻿", " ", "　", "​"):
+        r = numbers("{n, plural, =0 {none} other {#}}", "{n, plural," + ws + "= 0 {kein} other {#}}", "de")
+        assert not any("number 0" in m for m in r), (hex(ord(ws)), r)
+
+
+def test_cjk_commas_and_offset_in_the_head_of_a_construct():
+    # Critic, round 4: `，` / `、` as separators and `offset:N` after the head; 0.2.49 was silent on 0
+    for src, tr, lang in [
+            ("{n, plural, =0 {No items} other {# items}}", "{n，plural，=0 {没有项目} other {# 个项目}}", "zh"),
+            ("{n, plural, =0 {No items} other {# items}}", "{n、plural、=0 {項目なし} other {# 項目}}", "ja"),
+            ("{n, plural, offset:1 =0 {nobody} other {# people}}",
+             "{N, PLURAL, offset:1 =0 {NIEMAND} other {# LEUTE}}", "de"),
+            ("{n, plural, offset:1 =0 {nobody} other {# people}}",
+             "{n, plural, offset:1 = 0 {niemand} other {# Leute}}", "de"),
+            ("{n, plural, =0 {none} other {# items}}", "{n, множественное число, =0 {ничего} other {# штук}}", "ru")]:
+        r = numbers(src, tr, lang)
+        assert not any("number 0" in m for m in r), (tr, r)
+    # a real number after such a construct is still a number
+    r = numbers("{n，plural，=0 {无} other {#}} 共 5 {unit}", "{n，plural，=0 {无} other {#}} 共 6 {unit}", "zh")
+    assert ADDED6 in r and LOST5 in r, r
