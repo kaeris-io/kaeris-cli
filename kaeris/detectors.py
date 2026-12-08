@@ -317,29 +317,62 @@ _EXACT_ONE_ARM_RE = re.compile(r"=1\s*\{")
 # (`{N, PLURAL, =0 {…}`, `= 0 {`, `=0}`, a translated keyword, an arm body lost before `one {`), so _mask_exact_arm_numbers
 # cannot parse it. The ICU check reports the broken construct; its label is not a number.
 # ASCII digits only, as in the JavaScript port (Python's `\d` also reads ۵ and ५).
-_EXACT_ARM_LABEL_TEXT_RE = re.compile(r"(?<![A-Za-z0-9_=<>!])=\s*[0-9]+(?=\s*(?:[{}]|[A-Za-z]+\s*\{))")
-# The head of an ICU construct, its keyword in any language: `{n, plural,`, `{N, PLURAL,`,
-# `{number، plural،`, `{സംഖ്യ, ബഹുവചനം,`, `{count, number,`.
-_ICU_OPENER_RE = re.compile(r"\{\s*[^\s{},،]+\s*[,،]\s*[^\s{},،]+\s*[,،]")
-_BRACE_RE = re.compile(r"[{}]")
+# One explicit set of spaces for the label and the construct head, the same in every port:
+# Python's `\s`/isspace and JavaScript's `\s` disagree (U+FEFF, U+001C-U+001F, U+200B).
+_ICU_WS = "\t\n\x0b\x0c\r \x85\xa0  -​    　﻿"
+_ICU_WS_RE = re.compile(f"[{_ICU_WS}]")
+# Argument separators: `,`, Arabic `،`, fullwidth `，`, ideographic `、` (seen in ar/zh/ja output).
+_ICU_SEP = ",،，、"
+_EXACT_ARM_LABEL_TEXT_RE = re.compile(
+    f"(?<![A-Za-z0-9_=<>!])=[{_ICU_WS}]*[0-9]+(?=[{_ICU_WS}]*(?:[{{}}]|[A-Za-z]+[{_ICU_WS}]*\\{{))")
+# The head of an ICU construct, its keyword in any language and of one or more words, with an
+# optional `offset:N`: `{n, plural,`, `{N, PLURAL, offset:1`, `{number، plural،`, `{n，plural，`,
+# `{സംഖ്യ, ബഹുവചനം,`, `{n, множественное число,`, `{count, number,`.
+_ICU_WORD = f"[^{_ICU_WS}{{}}{_ICU_SEP}]+"
+_ICU_OPENER_RE = re.compile(
+    f"\\{{[{_ICU_WS}]*{_ICU_WORD}[{_ICU_WS}]*[{_ICU_SEP}][{_ICU_WS}]*{_ICU_WORD}(?:[{_ICU_WS}]+{_ICU_WORD})*"
+    f"[{_ICU_WS}]*[{_ICU_SEP}](?:[{_ICU_WS}]*offset[{_ICU_WS}]*:[{_ICU_WS}]*[0-9]+)?")
+_ICU_SYNTAX_RE = re.compile(r"[{}']")
 
 
 def _blank_construct_labels(text: str) -> str:
     """`text` with each plain-text label `=N` / `= N` blanked where it stands at the arm level
     of an ICU construct: the innermost open brace is a construct's own `{arg, word,` (a construct
-    never closed runs to the end of the text) and the last non-space character before the label
-    is `,`, `،` or `}`. Anywhere else `= 40 {quote}` is prose and 40 is a number (critic, round 3).
-    One pass over the braces, so a long text costs milliseconds."""
-    openers = {m.start() for m in _ICU_OPENER_RE.finditer(text)}
-    if not openers:
+    never closed runs to the end of the text) and the label follows that head (after `offset:N`
+    too) or the last non-space character before it is a separator or `}`. Anywhere else
+    `= 40 {quote}` is prose and 40 is a number (critic, round 3). Braces inside ICU quotes are
+    text, as in MessageFormat: `''` is an apostrophe, `'` before `{ } # |` quotes up to the next
+    lone `'` (or the end), any other `'` is an apostrophe (critic, round 4: `'{'` left the
+    construct open, so the prose after it read as an arm). One pass, so a long text costs ms."""
+    heads = list(_ICU_OPENER_RE.finditer(text))
+    if not heads:
         return text
+    openers = {m.start() for m in heads}
+    head_ends = {m.end() for m in heads}
     starts: list[int] = []                    # spans [start, end) at a construct's arm level
     ends: list[int] = []
     stack: list[bool] = []
-    for m in _BRACE_RE.finditer(text):
+    n = len(text)
+    pos = 0
+    while True:
+        m = _ICU_SYNTAX_RE.search(text, pos)
+        if m is None:
+            break
         i = m.start()
+        pos = i + 1
+        c = text[i]
+        if c == "'":
+            nxt = text[i + 1:i + 2]
+            if nxt == "'":
+                pos = i + 2
+            elif nxt and nxt in "{}#|":
+                j = text.find("'", i + 2)
+                while j != -1 and text[j + 1:j + 2] == "'":
+                    j = text.find("'", j + 2)
+                pos = n if j == -1 else j + 1
+            continue
         was = bool(stack) and stack[-1]
-        if text[i] == "{":
+        if c == "{":
             stack.append(i in openers)
         elif stack:
             stack.pop()
@@ -349,7 +382,7 @@ def _blank_construct_labels(text: str) -> str:
         elif now and not was:
             starts.append(i + 1)
     if len(ends) < len(starts):
-        ends.append(len(text))
+        ends.append(n)
     if not starts:
         return text
     out: list[str] = []
@@ -361,9 +394,9 @@ def _blank_construct_labels(text: str) -> str:
         if k == len(starts) or m.start() < starts[k]:
             continue
         j = m.start() - 1
-        while j >= 0 and text[j].isspace():
+        while j >= 0 and _ICU_WS_RE.match(text[j]):
             j -= 1
-        if j < 0 or text[j] not in ",،}":
+        if j < 0 or (text[j] not in _ICU_SEP + "}" and j + 1 not in head_ends):
             continue
         out.append(text[last:m.start()])
         out.append(" ")
