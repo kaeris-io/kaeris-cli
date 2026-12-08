@@ -413,9 +413,9 @@ function numericFaults(original, translated, lang = "") {
   // (round 2, 04.12, item 7). Both sides are read without those digits, so an N added or lost
   // outside the arm is still seen. Where `one` is 1 alone, `one {1 utwór}` is that arm (item 5).
   const oneIs1 = ONE_IS_ONLY_1.has(base);
-  const [trOwn] = extractNumbers(blankConstructLabels(maskExactArmNumbers(translated, oneIs1)));
+  const [trOwn, trOwnDisp] = extractNumbers(blankConstructLabels(maskExactArmNumbers(translated, oneIs1)));
   // the source's `one {1 book}` answered by `=1 {1 livre}` is that arm as well (corpus, fr)
-  const [srcOwn] = extractNumbers(
+  const [srcOwn, srcOwnDisp] = extractNumbers(
     blankConstructLabels(maskExactArmNumbers(original, oneIs1 || EXACT_ONE_ARM_RE.test(translated))));
   // Compared WITHOUT the arms' own digits (critic, round 2): the raw counts can be equal while
   // one side's `=1 {1 …}` stands in for a 1 the other side lost or added outside the arm.
@@ -426,10 +426,11 @@ function numericFaults(original, translated, lang = "") {
   if (COUNTER_LANGS.has(base) && INDEFINITE_ARTICLE_RE.test(original)) spelled = new Set([...spelled, numKey("1")]);
   // Counter subtraction: what the translation has more of than the source
   const added = [...trOwn].filter(([k, v]) => v - srcOwn.get(k) > 0).map(([k]) => k).filter((k) => !spelled.has(k));
-  for (const num of sorted(added)) faults.push(`number ${trDisp.get(num)} appears in the translation but not the source`);
+  // `=1 {x} 2` is the raw run "1   2": a number seen only once the label is masked keeps its own text
+  for (const num of sorted(added)) faults.push(`number ${trDisp.get(num) || trOwnDisp.get(num)} appears in the translation but not the source`);
   if (tr.size) {
     const lost = [...srcOwn].filter(([k, v]) => v - trOwn.get(k) > 0).map(([k]) => k);
-    for (const num of sorted(lost)) faults.push(`number ${srcDisp.get(num)} from the source is missing or changed in the translation`);
+    for (const num of sorted(lost)) faults.push(`number ${srcDisp.get(num) || srcOwnDisp.get(num)} from the source is missing or changed in the translation`);
   }
   return faults;
 }
